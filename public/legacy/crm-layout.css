@@ -1,0 +1,217 @@
+/* Shared controls and responsive layout for the CRM. */
+:root {
+  --crm-yellow: #ffca0b;
+  --crm-rail: #151512;
+  --crm-paper: #f4f4f1;
+  --crm-shadow: 0 3px 12px rgb(28 27 20 / 5%);
+  --crm-gap: clamp(14px, 1.9vw, 30px);
+}
+html[data-theme="dark"] { --crm-paper: #181917; --crm-rail: #10110f; }
+.app-shell .crm-icon {
+  display: block; flex: 0 0 auto; width: 20px; height: 20px;
+  pointer-events: none;
+}
+.app-shell :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #a47e00; outline-offset: 2px;
+}
+.app-frame { background: var(--crm-rail); }
+.workspace-column { min-width: 0; background: var(--crm-paper); }
+.app-shell .topbar, .app-shell .main-area { background: var(--crm-paper); }
+.app-shell .topbar {
+  align-items: center; gap: clamp(8px, 1.2vw, 22px); min-height: 78px; height: auto;
+  padding: 14px clamp(18px, 2.5vw, 42px); border: 0; box-shadow: none;
+}
+.app-shell .top-menu-toggle, .app-shell .top-icon, .app-shell .user-avatar,
+.app-shell .theme-toggle, .app-shell .modal-close {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.app-shell :is(.top-menu-toggle,.top-icon,.theme-toggle,.user-button,.modal-close) { min-width: 42px; min-height: 42px; }
+.app-shell .top-menu-toggle { border: 0; background: transparent; }
+.app-shell .topbar-heading { min-width: 0; flex: 0 1 auto; }
+.app-shell .topbar-heading strong { font-size: clamp(18px, 1.55vw, 25px); letter-spacing: -.04em; }
+.app-shell .top-search {
+  flex: 1 1 210px; max-width: 420px; margin-inline: auto; padding: 0 17px;
+  justify-content: space-between; border-radius: 999px;
+}
+.app-shell .top-search .crm-icon { order: 2; width: 18px; height: 18px; }
+.app-shell .topbar-spacer { display: none; }
+.app-shell .theme-toggle { gap: 6px; }
+.app-shell .theme-toggle > .crm-icon { width: 17px; height: 17px; }
+.app-shell .user-avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--crm-yellow); color: #17160f; }
+.app-shell .sidebar { background: var(--crm-rail); scrollbar-width: thin; scrollbar-color: #44443d var(--crm-rail); }
+.app-shell .sidebar-brand .brand-logo, .app-shell .restaurant-logo { object-fit: contain; }
+.app-shell .sidebar-bottom { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.app-shell .sidebar-bottom .sidebar-module-switch { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; }
+.app-shell .side-nav, .app-shell .sidebar-module-button { display: flex; align-items: center; }
+.app-shell .side-nav .crm-icon { width: 19px; height: 19px; }
+.app-shell .sidebar .side-nav.active { background: var(--crm-paper); color: var(--ink); }
+.app-shell .sidebar .side-nav.active .crm-icon { color: var(--ink); }
+.app-shell .sidebar-module-button .crm-icon, .app-shell .btn .crm-icon { width: 17px; height: 17px; }
+.app-shell .main-area { min-width: 0; padding: 8px clamp(18px, 2.5vw, 42px) 34px; }
+.app-shell .content-stack, .app-shell .card, .app-shell .card-body, .app-shell .pdv-panel,
+.app-shell .card-head > div, .app-shell .settings-content { min-width: 0; }
+.app-shell .card { border: 1px solid var(--line); box-shadow: var(--crm-shadow); }
+.app-shell .table-wrap { max-width: 100%; overflow: auto; overscroll-behavior-x: contain; }
+.app-shell .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.app-shell :is(.btn-primary,.category-chip.active,.product-add-mark) { background: var(--crm-yellow); color: #17160f; }
+.app-shell .product-card { position: relative; }
+.app-shell .product-add-mark { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; }
+.app-shell :is(.product-add-mark,[data-action="qty"]) .crm-icon { width: 15px; height: 15px; margin: 0; }
+.app-shell [data-action="qty"] { display: inline-grid; place-items: center; padding: 0; }
+.app-shell .modal-close .crm-icon { width: 19px; height: 19px; }
+.app-shell .modal { max-width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+.app-shell .modal-body { overflow: auto; }
+html[data-theme="dark"] .app-shell :is(.product-card-price,.top-tab.active,.filter-tab.active) { color: var(--ink); }
+html[data-theme="dark"] .app-shell .top-search { color: #d3d2c8; background: #282924; }
+html[data-theme="dark"] .app-shell .top-search .crm-icon { color: inherit; }
+
+.app-shell[data-current-view="home"] .content-stack {
+  grid-template-columns: minmax(218px,1fr) minmax(0,3.1fr); gap: var(--crm-gap);
+}
+.app-shell[data-current-view="home"] .dashboard-stats {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--crm-gap);
+}
+.dashboard-stats .stat-card {
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
+  padding: clamp(12px,1.4vw,24px); gap: clamp(8px,1vw,16px);
+  text-align: right; color: #17160f; border: 0; border-radius: 15px; box-shadow: none;
+}
+.app-shell .dashboard-stats .stat-card:nth-child(1) { background: #ffca0b; color: #17160f; }
+.app-shell .dashboard-stats .stat-card:nth-child(2) { background: #252622; color: #fff; }
+.app-shell .dashboard-stats .stat-card:nth-child(3) { background: #ffe481; color: #26220c; }
+.app-shell .dashboard-stats .stat-card:nth-child(4) { background: #3c3c32; color: #fff; }
+.app-shell .dashboard-stats .stat-symbol {
+  display: grid; place-items: center; width: clamp(33px, 3.3vw, 52px); height: clamp(33px, 3.3vw, 52px);
+  color: inherit; background: rgb(255 255 255 / 15%); border: 1px solid currentColor; border-radius: 12px;
+}
+.app-shell .dashboard-stats .stat-symbol .crm-icon { width: clamp(19px,1.8vw,28px); height: clamp(19px,1.8vw,28px); }
+.app-shell .stat-value { overflow: visible; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.app-shell .dashboard-stats .stat-value { color: inherit; font-size: clamp(19px,1.7vw,30px); line-height: 1.12; }
+.app-shell .stat-label, .app-shell .stat-foot { white-space: normal; }
+.app-shell .dashboard-profile-heading img { object-fit: contain; border-color: var(--crm-yellow); }
+.app-shell .dashboard-mini-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.app-shell .dashboard-mini-stat { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 8px 5px; background: transparent; border: 0; }
+.app-shell .dashboard-mini-ring { width: 40px; height: 40px; padding: 0; border: 3px solid var(--crm-yellow); border-left-color: #dddacf; background: var(--panel); color: var(--ink); }
+.app-shell .dashboard-mini-ring .crm-icon { width: 17px; height: 17px; }
+.app-shell .dashboard-mini-stat strong { font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+.app-shell .dashboard-chart-head { flex-wrap: wrap; gap: 10px; padding: 15px 18px; }
+.app-shell .dashboard-chart-controls { width: auto; min-width: 0; max-width: 100%; }
+.app-shell .dashboard-chart-controls .finance-period-toolbar { flex-wrap: wrap; min-width: 0; }
+.app-shell .dashboard-line-chart { width: 100%; overflow: visible; }
+.app-shell .dashboard-line-chart svg { width: 100%; min-width: 0; height: auto; overflow: visible; }
+.app-shell .dashboard-line-chart .dashboard-chart-gridline { vector-effect: non-scaling-stroke; stroke-width: 1; }
+.app-shell .dashboard-line-chart .dashboard-chart-series path { vector-effect: non-scaling-stroke; stroke-width: 2.6; }
+.app-shell .dashboard-chart-x-label,.app-shell .dashboard-chart-y-label { font-size: 13px; }
+.app-shell .dashboard-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
+.app-shell .dashboard-chart-legend i.delivery { background: #242421; }
+.app-shell .dashboard-chart-legend i.counter { background: #d3a900; }
+.app-shell .dashboard-chart-legend i.tables { background: #8d7b37; }
+html[data-theme="dark"] .app-shell .dashboard-chart-series.delivery :is(path,circle) { stroke: #faf9e9; }
+html[data-theme="dark"] .app-shell .dashboard-chart-series.delivery circle { fill: #faf9e9; }
+html[data-theme="dark"] .app-shell .dashboard-chart-legend i.delivery { background: #faf9e9; }
+@media screen and (min-width: 1021px) {
+  .app-frame { grid-template-columns: clamp(218px,18vw,280px) minmax(0,1fr); align-items: stretch; }
+  .workspace-column { border-radius: 30px 0 0 30px; }
+  .app-shell .topbar { border-radius: 30px 0 0 0; }
+  .app-shell .main-area { border-radius: 0 0 0 30px; }
+  .app-shell .sidebar { padding-right: 0; height: 100dvh; }
+  .app-shell .side-nav.active { border-radius: 26px 0 0 26px; }
+  .app-shell:not(.sidebar-collapsed) .side-nav.active::before,
+  .app-shell:not(.sidebar-collapsed) .side-nav.active::after {
+    content: ""; position: absolute; right: 0; width: 12px; height: 12px; pointer-events: none;
+  }
+  .app-shell:not(.sidebar-collapsed) .side-nav.active::before { bottom: 100%; border-bottom-right-radius: 12px; box-shadow: 4px 4px 0 3px var(--crm-paper); }
+  .app-shell:not(.sidebar-collapsed) .side-nav.active::after { top: 100%; border-top-right-radius: 12px; box-shadow: 4px -4px 0 3px var(--crm-paper); }
+  .app-shell.sidebar-collapsed .sidebar-bottom .sidebar-module-switch { grid-template-columns: 1fr; }
+  .app-shell.sidebar-collapsed .sidebar-group { margin-inline: 8px; }
+  .app-shell.sidebar-collapsed .side-nav, .app-shell.sidebar-collapsed .side-menu-search { width: 100%; margin: 0; padding-inline: 0; justify-content: center; border-radius: 12px; }
+}
+@media screen and (min-width:1021px) and (max-width:1350px) {
+  .dashboard-stats .stat-card { grid-template-columns: 1fr; gap: 5px; position: relative; text-align: left; }
+  .app-shell .dashboard-stats .stat-symbol { position: absolute; top: 11px; right: 10px; width: 29px; height: 29px; border-radius: 8px; }
+  .app-shell .dashboard-stats .stat-symbol .crm-icon { width: 16px; height: 16px; }
+  .app-shell .dashboard-stats .stat-label { display: block; padding-right: 27px; }
+}
+@media screen and (max-width:1020px) {
+  .app-shell .app-frame { display: flex; flex-direction: column; min-height: 100dvh; }
+  .app-shell .workspace-column { display: contents; }
+  .app-shell .topbar { order: 1; display: flex; flex-wrap: nowrap; position: sticky; top: 0; z-index: 20; min-height: 60px; padding: 7px 14px; border-radius: 0; }
+  .app-shell .top-menu-toggle { display: inline-flex; }
+  .app-shell .sidebar { display: none; }
+  .app-shell.mobile-nav-open .sidebar {
+    display: flex; order: 2; position: sticky; top: 60px; z-index: 19; flex-direction: column;
+    align-items: stretch; width: 100%; max-height: 58dvh; height: auto; min-height: 0;
+    padding: 10px 14px 16px; gap: 7px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .app-shell .sidebar-brand,.app-shell .sidebar .restaurant-switch,.app-shell .sidebar .help-card { display: none; }
+  .app-shell .sidebar .sidebar-group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 8px; margin: 0; }
+  .app-shell .sidebar .sidebar-label { display: block; grid-column: 1/-1; padding: 6px 9px; }
+  .app-shell .sidebar .side-nav { display: flex; width: 100%; min-width: 0; min-height: 45px; padding: 7px 9px; gap: 8px; border-radius: 9px; justify-content: flex-start; }
+  .app-shell .sidebar .side-nav span:not(.side-shortcut) { display: inline; text-align: left; white-space: normal; line-height: 1.2; }
+  .app-shell .sidebar .side-shortcut { display: none; }
+  .app-shell .sidebar .side-menu-search { display: flex; width: 100%; margin: 0; padding: 0 10px; min-height: 44px; gap: 10px; justify-content: flex-start; }
+  .app-shell .side-menu-search span { display: inline; }
+  .app-shell .sidebar .sidebar-bottom { flex: none; width: 100%; margin: 4px 0 0; padding: 8px 0 0; border-top: 1px solid #393a32; }
+  .app-shell .sidebar-bottom .sidebar-module-switch { width: 100%; padding: 0; }
+  .app-shell .sidebar-bottom .sidebar-module-button { justify-content: center; flex-direction: row; gap: 8px; min-height: 44px; }
+  .app-shell .main-area { order: 3; flex: 1; padding: 12px 16px 28px; }
+  .app-shell[data-current-view="home"] .content-stack { grid-template-columns: minmax(195px,1fr) minmax(0,2fr); }
+  .app-shell[data-current-view="home"] .dashboard-stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .app-shell .dashboard-stats .stat-card { grid-template-columns: 1fr; justify-items: start; gap: 9px; text-align: left; }
+  .app-shell .dashboard-stats .stat-info { width: 100%; }
+  .app-shell :is(.icon-button,.modal-close,[data-action="qty"]) { min-width: 40px; min-height: 40px; }
+  .app-shell .card-head { min-width: 0; flex-wrap: wrap; gap: 8px; padding-block: 10px; }
+}
+@media screen and (max-width:760px) {
+  .app-shell[data-current-view="home"] .content-stack { display: flex; flex-direction: column; gap: 14px; }
+  .app-shell[data-current-view="home"] .dashboard-stats { order: 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .app-shell[data-current-view="home"] .dashboard-activity-card { order: 1; }
+  .app-shell[data-current-view="home"] .dashboard-profile-card { order: 2; }
+  .app-shell[data-current-view="home"] .dashboard-orders-card { order: 3; }
+  .app-shell[data-current-view="home"] .dashboard-tables-card { order: 4; }
+  .app-shell[data-current-view="home"] .dashboard-orders-period { order: 5; }
+  .app-shell .dashboard-chart-controls { width: 100%; }
+  .app-shell .dashboard-orders-card .active-orders { grid-template-columns: 1fr; }
+  .app-shell .topbar { display: grid; grid-template-columns: 44px minmax(0,1fr) repeat(3,44px); gap: 4px; align-content: center; padding: 6px 10px; }
+  .app-shell .topbar > * { margin: 0; order: initial; }
+  .app-shell .top-menu-toggle { grid-area: 1 / 1; }
+  .app-shell .topbar-heading { grid-area: 1 / 2; }
+  .app-shell .topbar-heading strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+  .app-shell .topbar-heading small { display: none; }
+  .app-shell .theme-toggle { grid-area: 1 / 3; padding: 0; min-width: 44px; min-height: 44px; border: 0; background: transparent; }
+  .app-shell .theme-toggle > .crm-icon { width: 20px; height: 20px; }
+  .app-shell .theme-toggle > :is(i,span) { display: none; }
+  .app-shell .topbar [data-action="notifications"] { grid-area: 1 / 4; }
+  .app-shell .user-button { grid-area: 1 / 5; padding: 0; min-width: 44px; min-height: 44px; }
+  .app-shell .user-name { display: none; }
+  .app-shell .top-search { grid-area: 2 / 1 / 3 / 5; width: 100%; max-width: none; min-height: 42px; margin: 0; padding-inline: 12px; font-size: 13px; }
+  .app-shell .top-search span { display: inline; }
+  .app-shell .topbar [data-action="help"] { grid-area: 2 / 5; }
+  .app-shell.mobile-nav-open .sidebar { top: 102px; }
+  .app-shell .main-area { padding: 10px 12px 28px; }
+  .app-shell .page-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .app-shell .page-actions .btn { flex: 1 1 auto; min-height: 42px; }
+  .app-shell .dashboard-stats .stat-card { min-height: 126px; padding: 14px; }
+  .app-shell .dashboard-stats .stat-value { font-size: clamp(18px,4.8vw,25px); }
+  .app-shell .dashboard-stats .stat-label { font-size: 12px; }
+  .app-shell .dashboard-stats .stat-foot { font-size: 11px; }
+  .app-shell .dashboard-chart-x-label,.app-shell .dashboard-chart-y-label { font-size: 14px; }
+  .app-shell .dashboard-stats .stat-symbol { width: 33px; height: 33px; }
+  .app-shell .dashboard-profile-heading { padding: 18px 14px 8px; }
+  .app-shell .dashboard-mini-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .app-shell .dashboard-mini-stat strong { font-size: 16px; }
+  .app-shell .finance-date-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .app-shell .finance-date-control { min-width: 0; flex: 1 1 125px; }
+  .app-shell input,.app-shell select,.app-shell textarea { max-width: 100%; }
+  .app-shell .pdv-workspace,.app-shell .business-chart-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sidebar, .app-shell .side-nav, .app-shell .btn { transition: none; }
+}
+
+@media screen and (max-width:1020px) {
+  .app-shell .app-frame { background: var(--crm-paper); }
+  .app-shell .topbar, .app-shell .main-area { width: 100%; min-width: 0; }
+  .app-shell .topbar { position: relative; }
+  .app-shell.mobile-nav-open .sidebar { position: relative; top: auto; }
+}

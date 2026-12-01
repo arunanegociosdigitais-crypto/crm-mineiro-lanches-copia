@@ -1,0 +1,2 @@
+CREATE POLICY "CRM members read private files" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'crm-private' AND public.is_crm_member());
+COMMENT ON TABLE public.crm_backup IS 'DEPRECATED: backup lives in storage bucket crm-private';

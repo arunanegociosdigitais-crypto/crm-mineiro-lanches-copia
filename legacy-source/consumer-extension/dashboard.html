@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Funil e clientes · Mineiro Lanches</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div><span class="eyebrow">MINEIRO LANCHES · EXTENSÃO</span><h1>Funil e clientes</h1><p>Origem das conversas, etapas e histórico de compras já registrado no CRM Hambúrgueria.</p></div>
+      <div class="actions"><button id="open-consumer" type="button">Abrir CRM Hambúrgueria</button><button id="refresh" class="primary" type="button">Atualizar dados</button></div>
+    </header>
+    <div id="status" class="status" role="status">Buscando dados do CRM Hambúrgueria...</div>
+    <section id="summary" class="summary"></section>
+    <section class="panel ads-result-panel">
+      <div class="panel-head"><div><h2>Resultado de Ads</h2><p>Totais registrados no CRM; o lucro aparece quando todas as conversões e gastos foram informados.</p></div></div>
+      <div id="ads-result" class="ads-result"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Funil de conversas</h2><p>A IA classifica Ads, orgânico ou incerto. Nenhum pedido é extraído ou criado.</p></div></div>
+      <div id="funnel" class="funnel"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Clientes recorrentes</h2><p>Clientes com dois ou mais pedidos concluídos no CRM Hambúrgueria.</p></div></div>
+      <div id="repeat-customers" class="customer-list"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head customer-tools"><div><h2>Clientes sem compra recente</h2><p>Veja há quantos dias foi a última compra confirmada.</p></div><label>Sem compra há <select id="inactive-days"><option value="30">30 dias</option><option value="45">45 dias</option><option value="60">60 dias</option><option value="90">90 dias</option></select></label></div>
+      <div id="inactive-customers" class="customer-list"></div>
+    </section>
+    <p class="privacy-note">A extensão não envia mensagens. As informações de clientes vêm dos pedidos concluídos salvos neste CRM Hambúrgueria.</p>
+  </main>
+  <script src="dashboard.js"></script>
+</body>
+</html>

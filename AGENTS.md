@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture (migrated CRM)
+- The CRM UI is the original plain-JS app in `public/legacy/` (app.js etc.), booted by `src/lib/crm-legacy.ts` from the `/` route. Why: faithful migration of a ~300 KB vanilla app; rewriting risks behaviour changes.
+- The legacy app still calls `fetch("/api/state")`; `crm-legacy.ts` intercepts it and maps GET to `crm_state` and PUT to the `save_crm_state` RPC (optimistic `revision` check, 409 on conflict). Why: keeps app.js unmodified.
+- All CRM data is one jsonb row (`crm_state.id = 1`), mirroring the old D1 store. Why: the app saves its whole state at once.
+- Access = Cloud email/password auth + verified email listed in `crm_members` (`is_crm_member()`), enforced by RLS. Why: replaces the old single shared login; client checks are UX only.
+- Customer data (the 2026-11-29 backup) lives in the private `crm-private` storage bucket, never in `public/`. Why: `public/` is world-readable.
+- No global stylesheet in `__root.tsx`: `/` loads the legacy CSS, auth pages load `public/legacy/login.css`. Why: Tailwind's reset would alter the CRM's look.
+- `legacy-source/` holds the Chrome extension and old schema for reference; it is not part of the build.

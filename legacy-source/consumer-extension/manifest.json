@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "CRM Hambúrgueria · WhatsApp + IA",
+  "version": "1.3.1",
+  "description": "Classifica a origem de conversas do WhatsApp e sincroniza Ads + Funil com o CRM Hambúrgueria. Não envia mensagens.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://crm-hamburgueria.veromedigital.chatgpt.site/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "CRM Hambúrgueria · WhatsApp + IA", "default_popup": "popup.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["whatsapp.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://crm-hamburgueria.veromedigital.chatgpt.site/*"],
+      "js": ["consumer-bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

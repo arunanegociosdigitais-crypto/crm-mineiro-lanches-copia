@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chaves de IA · CRM Hambúrgueria</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <span class="eyebrow">MINEIRO LANCHES · WHATSAPP</span>
+      <h1>Central de IA</h1>
+      <p>Cadastre chaves para classificar a origem das conversas. A extensão não extrai pedidos e não envia mensagens.</p>
+    </header>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Chaves cadastradas</h2><p>Use “+” para adicionar mais de uma. A ativa é tentada primeiro.</p></div><span id="key-count" class="count">0</span></div>
+      <div id="key-list" class="key-list"></div>
+      <form id="key-form" class="key-form">
+        <div class="form-title"><span class="plus">+</span><strong>Adicionar chave de IA</strong></div>
+        <div class="form-grid">
+          <label>Provedor
+            <select id="provider" class="field">
+              <option value="gemini">Gemini</option>
+              <option value="openai-compatible">API compatível com Chat Completions</option>
+            </select>
+          </label>
+          <label>Nome para identificar
+            <input id="label" class="field" maxlength="50" placeholder="Ex.: Gemini principal">
+          </label>
+          <label id="model-wrap">Modelo
+            <input id="model" class="field" maxlength="100" value="gemini-3.8-flash" required>
+          </label>
+          <label id="url-wrap" hidden>URL base HTTPS
+            <input id="base-url" class="field" maxlength="240" placeholder="https://api.exemplo.com/v1">
+          </label>
+          <label class="key-input">Chave da API
+            <input id="api-key" class="field" type="password" autocomplete="new-password" required placeholder="Cole a chave aqui">
+          </label>
+        </div>
+        <p class="form-note">A chave fica no armazenamento local da extensão. O CRM recebe apenas nome, provedor e últimos 4 caracteres, nunca a chave completa.</p>
+        <div class="form-actions"><span id="form-status" role="status"></span><button class="button primary" type="submit">+ Adicionar chave</button></div>
+      </form>
+    </section>
+    <section class="panel settings-panel">
+      <div><h2>Leitura automática</h2><p>Analisa conversas visíveis no WhatsApp Web quando há novas mensagens.</p></div>
+      <label class="toggle"><input id="auto-analyze" type="checkbox"><span>Ativada</span></label>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Uso e erros</h2><p>Contadores locais. Nenhum texto de conversa ou chave entra nos registros.</p></div><button id="clear-errors" class="button" type="button">Limpar erros</button></div>
+      <div id="usage-list" class="usage-list"></div>
+      <div id="error-list" class="error-list"></div>
+    </section>
+    <section class="privacy-note">
+      <strong>O que vai para a IA</strong>
+      <p>Somente os últimos textos visíveis do chat aberto, para responder se a origem foi Ads, orgânica ou incerta. O resultado no CRM Hambúrgueria contém apenas origem, campanha/plataforma quando estiverem explícitas, nome visível do contato, confiança e horário.</p>
+      <p>Chaves ficam nesta extensão e são usadas direto na API do provedor. A Central de IA do CRM sincroniza apenas os dados mascarados desta lista.</p>
+    </section>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

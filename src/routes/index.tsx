@@ -1,23 +1,112 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type CSSProperties } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { bootLegacyCrm } from "@/lib/crm-legacy";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [{ title: "CRM Hambúrgueria — Mineiro Lanches" }],
+    links: [
+      { rel: "stylesheet", href: "/legacy/styles.css" },
+      { rel: "stylesheet", href: "/legacy/crm-layout.css" },
+      { rel: "stylesheet", href: "/legacy/automacao.css" },
+    ],
+  }),
+  component: CrmPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+type Status = "checking" | "ready" | "denied" | "error";
+
+const overlay: CSSProperties = {
+  position: "fixed",
+  inset: 0,
+  display: "grid",
+  placeItems: "center",
+  padding: 24,
+  background: "#151512",
+  color: "#fff",
+  fontFamily: 'Inter, "Segoe UI", system-ui, sans-serif',
+  textAlign: "center",
+  zIndex: 50,
+};
+
+function CrmPage() {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<Status>("checking");
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        navigate({ to: "/login", replace: true });
+        return;
+      }
+      setEmail(data.session.user.email ?? "");
+      const { data: member, error } = await supabase.rpc("is_crm_member");
+      if (cancelled) return;
+      if (error) return setStatus("error");
+      if (!member) return setStatus("denied");
+      setStatus("ready");
+      try {
+        await bootLegacyCrm();
+      } catch {
+        if (!cancelled) setStatus("error");
+      }
+    })();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") window.location.replace("/login");
+    });
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, [navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <main id="app" aria-live="polite" />
+      {status !== "ready" && (
+        <div style={overlay}>
+          <div style={{ maxWidth: 420 }}>
+            <img src="/assets/brand-login.webp" alt="" width={72} height={72} style={{ borderRadius: "50%", background: "#fff", padding: 4 }} />
+            {status === "checking" && <p style={{ marginTop: 18 }}>Abrindo o CRM…</p>}
+            {status === "denied" && (
+              <>
+                <h1 style={{ fontSize: 20, marginTop: 18 }}>Acesso não liberado</h1>
+                <p style={{ color: "#d4d2c5", lineHeight: 1.5 }}>
+                  O e-mail {email} ainda não tem permissão para abrir o CRM do Mineiro Lanches.
+                </p>
+              </>
+            )}
+            {status === "error" && (
+              <>
+                <h1 style={{ fontSize: 20, marginTop: 18 }}>Não foi possível abrir o CRM</h1>
+                <p style={{ color: "#d4d2c5" }}>Verifique a conexão e tente novamente.</p>
+                <button type="button" onClick={() => window.location.reload()} style={btn}>Tentar novamente</button>
+              </>
+            )}
+            {(status === "denied" || status === "error") && (
+              <button type="button" onClick={() => supabase.auth.signOut()} style={{ ...btn, background: "transparent", color: "#fff", border: "1px solid #62625c" }}>
+                Sair
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
+
+const btn: CSSProperties = {
+  marginTop: 14,
+  marginInline: 6,
+  padding: "10px 18px",
+  border: 0,
+  borderRadius: 10,
+  background: "#ffca0b",
+  color: "#17160f",
+  fontWeight: 700,
+  cursor: "pointer",
+};

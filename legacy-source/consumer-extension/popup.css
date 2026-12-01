@@ -1,0 +1,20 @@
+:root { color-scheme:dark; --ink:#f1eee7; --muted:#aaa79e; --line:rgba(231,222,201,.14); --gold:#cfb979; --red:#df8d85; --green:#83cba2; }
+* { box-sizing:border-box; }
+body { width:340px; margin:0; color:var(--ink); background:radial-gradient(ellipse at 10% 0,rgba(172,147,88,.12),transparent 45%),#0b0d0f; font:13px/1.45 Inter,system-ui,sans-serif; }
+.popup { padding:18px; }
+.eyebrow { color:var(--gold); font-size:9px; font-weight:750; letter-spacing:.17em; }
+h1 { margin:5px 0 14px; font-size:22px; letter-spacing:-.03em; }
+.status { display:flex; align-items:center; gap:9px; padding:10px 11px; border:1px solid var(--line); border-radius:11px; color:#e6e0cf; background:linear-gradient(140deg,rgba(38,39,40,.85),rgba(19,21,22,.86)); font-size:11px; font-weight:700; }
+.status::before { width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--gold);content:"";box-shadow:0 0 0 4px rgba(207,185,121,.1); }
+.status.error { color:#edbbb5; border-color:rgba(223,141,133,.28); }
+.status.error::before { background:var(--red); box-shadow:0 0 0 4px rgba(223,141,133,.1); }
+.status.success::before { background:var(--green); box-shadow:0 0 0 4px rgba(131,203,162,.1); }
+.status.pending::before { animation:pulse 1.1s infinite; }
+@keyframes pulse { 50% { box-shadow:0 0 0 7px rgba(207,185,121,.04); } }
+.key-info { min-height:18px; margin:8px 1px 13px; color:var(--muted); font-size:11px; }
+.button { width:100%; min-height:38px; margin-top:7px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:rgba(44,46,47,.78); cursor:pointer; font:inherit; font-size:12px; font-weight:650; transition:.15s ease; }
+.button:hover { border-color:rgba(207,185,121,.4); background:rgba(207,185,121,.08); }
+.button.primary { border-color:rgba(207,185,121,.5); color:#242118; background:linear-gradient(135deg,#d8c58f,#b69c5d); }
+.button:disabled { opacity:.45; cursor:not-allowed; }
+.note { margin:12px 0 0; color:#929087; font-size:10px; }
+#message { min-height:30px; margin-top:9px; color:#c4beaF; font-size:11px; }

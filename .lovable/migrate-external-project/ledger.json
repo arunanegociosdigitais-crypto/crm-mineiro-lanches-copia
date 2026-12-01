@@ -1,0 +1,14 @@
+[
+ {"capability":"code","source":"dist/*.js, dist/*.css (vanilla JS CRM)","outcome":"migrate","status":"in_progress","next_action":"Serve legacy CRM inside TanStack route /"},
+ {"capability":"schema","source":"D1 consumer_state_head/segments","outcome":"migrate","status":"in_progress","next_action":"crm_state jsonb table + save_crm_state RPC with revision check"},
+ {"capability":"records","source":"worker/private/consumer-backup.js (2026-11-29 backup bundled); live D1 state not exported","outcome":"migrate","status":"pending","next_action":"Import bundled backup into crm_backup; request live state export"},
+ {"capability":"auth identities","source":"single shared login via APP_LOGIN_EMAIL/APP_LOGIN_PASSWORD env","outcome":"migrate","status":"pending","next_action":"Email/password Cloud auth; allowlist in crm_members awaiting user's email"},
+ {"capability":"authorization","source":"signed session cookie gates all assets and /api/state","outcome":"migrate","status":"in_progress","next_action":"RLS via is_crm_member()"},
+ {"capability":"uploaded file bytes","source":"none (logos only)","outcome":"migrate","status":"in_progress","next_action":"copy logos"},
+ {"capability":"chrome extension","source":"consumer-extension/ (talks to CRM page via postMessage, host crm-hamburgueria.veromedigital.chatgpt.site)","outcome":"preserve","status":"pending","next_action":"Update manifest host to new published URL after publishing"},
+ {"capability":"external providers","source":"Gemini keys entered by user inside extension (local storage)","outcome":"preserve","status":"verified","next_action":"none - no server secrets"},
+ {"capability":"public endpoints/webhooks/schedules","source":"none","outcome":"n/a","status":"verified","next_action":"none"},
+ {"capability":"secrets","source":"APP_LOGIN_*, APP_SESSION_SECRET replaced by Cloud auth","outcome":"replace","status":"verified","next_action":"none"},
+ {"capability":"cutover","source":"old domain","outcome":"pending","status":"pending","next_action":"Publish, point extension at new URL"},
+ {"capability":"verification","source":"","outcome":"pending","status":"pending","next_action":"browser check"}
+]

@@ -1,0 +1,122 @@
+/* Menu da automação no rodapé da área de navegação. */
+.crm-left-rail {display:flex; flex-direction:column; align-self:start; min-width:0; position:sticky; top:0; height:100vh; height:100dvh; background:#101010}
+.app-shell .crm-left-rail > .sidebar {position:static; flex:1 1 0; min-height:0; width:100%; height:auto; overflow-y:auto}
+.automation-dock {flex:0 0 auto; min-width:0; padding:8px 12px max(8px,env(safe-area-inset-bottom)); color:#fff; background:#101010; border-top:1px solid #373730; z-index:10}
+.automation-dock details {display:flex; flex-direction:column}
+.automation-dock summary,.automation-destinations button {display:flex; align-items:center; width:100%; gap:11px; min-height:42px; padding:8px 12px; border:0; border-radius:10px; cursor:pointer; text-align:left}
+.automation-dock summary {color:#ffcf16; background:#24231f; list-style:none; font-weight:740}
+.automation-dock summary::-webkit-details-marker {display:none}
+.automation-dock summary i {margin-left:auto; font-style:normal}
+.automation-dock details[open] summary i {transform:rotate(180deg)}
+.automation-dock svg {display:block; width:18px; height:18px; flex:none}
+.automation-destinations {display:grid; gap:3px; margin-top:4px}
+.automation-destinations button {background:transparent; color:#f1f0ea; font:inherit}
+.automation-destinations button:hover,.automation-destinations button[aria-current] {color:#ffcf16; background:#2b291e}
+.automation-destinations strong,.automation-destinations small {display:block}
+.automation-destinations small {color:#c1c0b9; font-size:11px}
+.automation-area,.automation-content,.automation-panel,.automation-panel .card-body {min-width:0}
+.automation-content,.automation-form,.automation-history {display:grid; gap:14px}
+.automation-content {gap:18px}
+.automation-area .page-head {margin-bottom:14px}
+.automation-tabs {display:flex; gap:6px; flex-wrap:wrap; margin:0 0 20px; border-bottom:1px solid var(--line); padding-bottom:10px}
+.automation-tabs button,.automation-segments button,.automation-stages button {color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:8px 12px; font:inherit; font-size:13px; cursor:pointer}
+.automation-tabs button[aria-current],.automation-stages button[aria-pressed="true"] {color:#181810; background:#ffd21a; border-color:#edc527; font-weight:700}
+.automation-period,.automation-row,.automation-checks,.automation-check {display:flex; align-items:center; flex-wrap:wrap; gap:9px}
+.automation-row {justify-content:space-between; margin:8px 0}
+.automation-area label,.automation-mobile-quick label {display:grid; gap:5px; min-width:0; font-size:13px; color:var(--ink)}
+.automation-area .field,.automation-area .select,.automation-mobile-quick .field,.automation-mobile-quick .select {width:100%; min-width:0}
+.automation-period label {display:flex; align-items:center; gap:6px}
+.automation-period .select,.automation-period .field {width:auto}
+.automation-metrics {display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:10px}
+.automation-metrics .finance-card {padding:14px; min-width:0; border-top:3px solid #e3b914}
+.automation-metrics strong {font-variant-numeric:tabular-nums; font-size:clamp(18px,1.8vw,28px)}
+.automation-two {display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.automation-segments,.automation-templates,.automation-stages {display:grid; gap:9px; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.automation-segments button {display:flex; align-items:center; text-align:left; gap:8px; justify-content:space-between}
+.automation-segments b {font-variant-numeric:tabular-nums}
+.automation-chart {display:flex; align-items:flex-end; gap:8px; min-height:145px; border-bottom:1px solid var(--line); padding:12px 0}
+.automation-chart > div {flex:1; min-width:0; display:grid; justify-items:center; align-content:end; gap:4px}
+.automation-chart i {display:block; width:65%; border-radius:4px 4px 0 0; background:#dfb510}
+.automation-chart small,.automation-chart b {font-size:11px}
+.automation-stages button {display:grid; min-height:76px; gap:5px; text-align:left}
+.automation-stages strong {font-size:24px}
+.automation-template {display:flex; flex-direction:column; justify-content:space-between; min-width:0; padding:14px; border:1px solid var(--line); border-radius:12px; gap:10px}
+.automation-template h3 {font-size:16px; margin:7px 0}
+.automation-template p,.automation-entries p,.automation-preview p {white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0}
+.automation-key,.automation-preview small {font-weight:650; font-size:11px}
+.automation-entries article {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 0; border-bottom:1px solid var(--line)}
+.automation-entries article > div {min-width:0; overflow-wrap:anywhere}
+.automation-entries strong,.automation-entries small,.automation-client small {display:block}
+.automation-client {border-bottom:1px solid var(--line); padding:10px 0}
+.automation-client summary {display:flex; align-items:center; justify-content:space-between; gap:9px; cursor:pointer}
+.automation-client summary::after {content:"⌄"; margin-left:4px}
+.automation-client summary span:first-child {flex:1}
+.automation-client summary span:last-child {font-size:12px}
+.automation-form fieldset {display:grid; min-width:0; margin:0; padding:12px; gap:12px; border:1px solid var(--line); border-radius:12px}
+.automation-form legend {padding:0 5px; font-weight:650}
+.automation-form > button {justify-self:start}
+.automation-filters {display:flex; align-items:end; flex-wrap:wrap; gap:10px}
+.automation-filters label {flex:1 1 122px}
+.automation-checks label,.automation-form label.automation-check,.automation-client label.automation-check {display:inline-flex; align-items:center; gap:5px}
+.automation-preview {border-left:3px solid #e3b914; padding:6px 12px}
+.automation-mobile-quick {display:none}
+.automation-area [hidden],.automation-mobile-quick [hidden] {display:none!important}
+.automation-history {margin-top:14px}
+.automation-history article {padding:8px 0; border-bottom:1px solid var(--line)}
+.automation-history p {margin:3px 0; white-space:pre-wrap}
+.sidebar-collapsed .automation-dock {padding:6px}
+.sidebar-collapsed .automation-dock summary,.sidebar-collapsed .automation-destinations button {flex-direction:column; justify-content:center; gap:2px; padding:5px 1px; font-size:10px}
+.sidebar-collapsed .automation-dock small,.sidebar-collapsed .automation-dock i {display:none}
+@media(max-width:1020px) {
+  .crm-left-rail {display:contents}
+  .app-shell.mobile-nav-open .crm-left-rail > .sidebar {position:sticky; flex:0 0 auto; height:auto; max-height:58dvh; overflow:hidden auto}
+  .automation-dock {position:static; order:4; padding:8px 12px max(8px,env(safe-area-inset-bottom)); background:var(--crm-paper); border:0; box-shadow:none}
+  .automation-dock summary,.sidebar-collapsed .automation-dock summary {flex-direction:row; justify-content:center; gap:8px; font-size:14px; min-height:40px}
+  .automation-dock summary i {margin:0}
+  .automation-destinations {margin-top:0}
+  .automation-dock details[open] .automation-destinations {padding:3px 0}
+  .automation-destinations button,.sidebar-collapsed .automation-destinations button {flex-direction:row; justify-content:flex-start; gap:10px; font-size:14px}
+  .automation-destinations button small {display:block}
+}
+@media(max-width:760px) {
+  .automation-tabs {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+  .automation-tabs button,.automation-form .btn,.automation-mobile-quick button,.automation-area select {min-height:42px}
+  .automation-two,.automation-form .form-row {display:grid; grid-template-columns:1fr}
+  .automation-metrics,.automation-stages {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .automation-chart {min-height:110px}
+  .automation-period label {flex:1}
+  .automation-mobile-quick {display:block; margin-bottom:12px}
+  .automation-mobile-quick:not(.show-full) ~ .pdv-workspace {display:none}
+  .app-shell[data-current-view="pdv"] .main-area:has(.automation-mobile-quick:not(.show-full)) .page-actions {display:none}
+  .automation-form > button {width:100%}
+}
+
+
+.automation-dock-areas {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:30vh;overflow:auto;border-top:1px solid #373730;padding-top:5px}
+.automation-dock-areas button {min-height:35px;padding:5px;font-size:11px;overflow-wrap:anywhere}
+.sidebar-collapsed .automation-dock-areas {grid-template-columns:1fr}
+@media(max-width:1020px) {
+  .automation-dock-areas {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.automation-admin .rfv-matrix {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.automation-admin .rfv-group {display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.rfv-group header {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;padding:12px;background:#1d1c19;color:#faf8ed}
+.rfv-group h3 {font-size:13px;margin:0}
+.rfv-group header span {font-size:11px;color:#dedad0}
+.rfv-tiles {display:flex;flex:1;flex-direction:column;min-height:390px;gap:2px;background:#24221e;padding:2px}
+.rfv-tile {display:grid;align-content:center;justify-items:start;flex:var(--segment-weight) 0 60px;padding:8px 12px;text-align:left;border:0;border-radius:4px;cursor:pointer;color:#181610;background:#ffe16b}
+.rfv-tile:nth-child(even) {background:#f5cc41}
+.rfv-risk .rfv-tile {background:#a72e3d;color:white}
+.rfv-risk .rfv-tile:nth-child(even) {background:#77384a}
+.rfv-attention .rfv-tile {background:#ffb068}
+.rfv-attention .rfv-tile:nth-child(even) {background:#ffcb91}
+.rfv-tile:hover {filter:brightness(.92)}
+.rfv-tile:focus-visible {outline:2px solid white;outline-offset:-4px}
+.rfv-tile strong {font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rfv-tile span,.rfv-tile small {font-size:11px}
+@media(max-width:640px) {
+  .automation-admin .rfv-matrix {grid-template-columns:1fr}
+  .rfv-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}
+  .rfv-tile {min-height:66px}
+}

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796164586308,
+      "tag": "0000_crm_shared_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796164645233,
+      "tag": "0001_crm_private_storage_policy",
+      "breakpoints": true
+    }
+  ]
+}

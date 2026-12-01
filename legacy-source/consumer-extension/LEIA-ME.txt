@@ -1,0 +1,31 @@
+CRM HAMBÚRGUERIA · WHATSAPP + IA — MINEIRO LANCHES
+
+INSTALAÇÃO NO CHROME PARA COMPUTADOR
+1. Extraia este arquivo ZIP em uma pasta.
+2. Abra chrome://extensions
+3. Ative “Modo do desenvolvedor”.
+4. Clique em “Carregar sem compactação” e selecione a pasta extraída.
+5. Abra “Detalhes” da extensão e escolha “Opções da extensão”.
+6. No CRM Hambúrgueria, abra Ads + Funil e cadastre uma ou mais chaves Gemini no botão “+”.
+7. Deixe WhatsApp Web e o CRM Hambúrgueria abertos no mesmo perfil do Chrome.
+8. No botão da extensão, abra “Funil e clientes” para ver as etapas e os clientes recorrentes ou sem compra recente.
+
+ESCOPO
+- Lê somente mensagens de texto visíveis no chat aberto.
+- Usa IA somente para classificar a origem como Ads, Orgânico ou Incerto.
+- Não extrai nem cria pedidos.
+- Não envia mensagens a clientes.
+- O CRM Hambúrgueria recebe somente a classificação e os dados mínimos para o funil.
+- Gastos de Ads e faturamento de conversões ficam vazios até o lançamento manual.
+- O funil da extensão consulta as etapas do CRM Hambúrgueria. A lista de clientes mostra somente pedidos concluídos já registrados no CRM, com a quantidade e os dias desde a última compra.
+- A extensão não cria pedidos e não envia mensagens para tentar reativar clientes.
+
+CHAVES E DADOS
+- A chave ativa é tentada primeiro. Se falhar ou atingir limite, a extensão tenta as outras chaves válidas.
+- O nome, provedor, últimos 4 caracteres, uso e erros ficam visíveis nas opções; a chave completa não volta a ser exibida depois de salvar.
+- Chaves, contadores e fila pendente são guardados no armazenamento local da extensão.
+- Gemini usa o modelo inicial gemini-3.8-flash em modo stateless.
+- Provedores compatíveis com Chat Completions podem ser adicionados informando URL HTTPS e modelo.
+- Mantenha a extensão e o CRM Hambúrgueria no mesmo perfil do Chrome. Se o CRM não estiver aberto, a classificação fica pendente na extensão até ele abrir.
+
+Este ZIP instala a extensão manualmente. Atualização automática sem baixar de novo exige publicação e instalação pela Chrome Web Store. A instalação manual atual não atualiza silenciosamente.
