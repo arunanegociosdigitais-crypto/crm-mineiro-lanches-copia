@@ -52,3 +52,19 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
   .form-content { padding-inline: clamp(14px, 5vw, 22px); }
   .channels { gap: 6px; }
 }
+
+/* Login — mesma identidade visual do painel. */
+:root { --rail:#34141a; --canvas:#f8f1f1; --yellow:#b93240; --line:#e9d8da; --ink:#391b22; }
+.rail { background:#34141a;color:#fff; }
+.rail-active { background:#a93240;color:#fff; }
+.module:nth-child(1) { background:linear-gradient(145deg,#d44d55,#a52c3b);color:#fff; }
+.module:nth-child(2) { background:linear-gradient(145deg,#592630,#35151d);color:#fff; }
+.module:nth-child(3) { background:linear-gradient(145deg,#f6d6d3,#e9afab);color:#481b23; }
+.module:nth-child(4) { background:linear-gradient(145deg,#873943,#51232c);color:#fff; }
+.module,.panel { border-radius:18px; }
+.form-icon,.channels .crm-icon { background:#f6d6d3;color:#922e3b; }
+.form-content form>button { background:#b93240;color:#fff; }
+.form-content form>button:hover { background:#962634; }
+.field:focus-within { border-color:#b93240;box-shadow:0 0 0 3px #f6d6d3; }
+.link-btn:hover { color:#a93240; }
+@media(max-width:760px) { .rail { color:#fff;background:#34141a; } .wordmark span { color:#f0cfd2; } }
