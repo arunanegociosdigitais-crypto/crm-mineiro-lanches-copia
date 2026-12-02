@@ -76,3 +76,12 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
 .wordmark { flex-direction: column; align-items: flex-start; gap: 8px; }
 .head-profile img { width: 68px; height: 38px; border-radius: 8px; background:#34141a; border:0; }
 @media(max-width:760px) { .wordmark { flex-direction: row; align-items:center; } .wordmark img { width:104px; height:36px; } }
+
+/* Glass login surfaces, shared visual identity. */
+:root { --canvas:#f3e2e5; --rail:#36151c; --line:#bc929b40; }
+.workspace { background:radial-gradient(ellipse at 90% 5%,#bd52672a,transparent 54%),var(--canvas); }
+.rail { background:linear-gradient(160deg,#56242d,#301219); }
+.panel { background:rgba(255,255,255,.78); border:1px solid #fff9; box-shadow:0 12px 30px #6e263519,inset 0 1px 0 #fff; backdrop-filter:blur(12px); border-radius:22px; }
+.module { border:1px solid #ffffff30; box-shadow:0 8px 20px #5e263026,inset 0 1px 0 #fff3; border-radius:20px; }
+.form-content form>button { background:linear-gradient(135deg,#c84655,#952637);box-shadow:0 6px 14px #85233730; border-radius:13px; }
+.field { background:#ffffff94; border-radius:12px; }

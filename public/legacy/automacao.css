@@ -215,3 +215,52 @@ html[data-theme="dark"] .app-shell .card { border-color:#a7545b45; }
 .app-shell .dashboard-profile-heading img { width:min(100%,200px); height:62px; border:0; border-radius:12px; }
 .app-shell:not(.sidebar-collapsed) .restaurant-logo { width:65px; height:42px; flex-shrink:0; }
 .app-shell .mineiro-brand-grid input[type=file] { height:auto; min-height:44px; padding:9px; }
+
+/* Glass UI — Mineiro Lanches. Keep existing modules and data untouched. */
+:root {
+  --crm-paper:#f5e7e8; --crm-rail:#38151d;
+  --crm-glass:rgba(255,255,255,.76); --crm-glass-line:rgba(113,45,58,.17);
+  --crm-shadow:0 10px 32px rgba(75,24,37,.09); --crm-glass-ink:#45232a;
+}
+html[data-theme="dark"] {
+  --crm-paper:#5a2830; --crm-rail:#321319; --crm-glass:rgba(50,17,25,.76);
+  --crm-glass-line:rgba(255,218,221,.14); --crm-glass-ink:#fff4f3;
+  --crm-shadow:0 12px 32px rgba(26,6,12,.24);
+}
+.app-shell .app-frame { background:radial-gradient(ellipse at 87% 0%,#bc677744,transparent 43%),var(--crm-paper); }
+.app-shell .workspace-column,.app-shell .main-area,.app-shell .topbar { background:transparent; }
+.app-shell .topbar { border-bottom:0; padding-top:18px; padding-bottom:18px; }
+.app-shell .top-search { background:var(--crm-glass); border:1px solid var(--crm-glass-line); border-radius:24px; box-shadow:inset 0 1px 0 #ffffff12; }
+.app-shell .crm-left-rail { background:linear-gradient(160deg,#4b202a,#301118 78%); }
+.app-shell .sidebar,.app-shell .automation-dock { background:transparent; }
+.app-shell .sidebar .side-nav.active { background:linear-gradient(145deg,#b83f50,#832637); box-shadow:0 5px 15px #1f071d45,inset 0 1px 0 #fff2; }
+.app-shell .sidebar .side-nav .crm-icon { stroke-width:1.8; }
+.app-shell .card,.app-shell .pdv-panel,.app-shell .finance-card { background:var(--crm-glass); border:1px solid var(--crm-glass-line); box-shadow:var(--crm-shadow),inset 0 1px 0 #ffffff26; border-radius:20px; }
+.app-shell .dashboard-activity-card,.app-shell .dashboard-profile-card,.app-shell .dashboard-orders-card,.app-shell .dashboard-tables-card { backdrop-filter:blur(12px); }
+.app-shell .card-head { border-color:var(--crm-glass-line); }
+.app-shell .btn { border-radius:12px; box-shadow:0 3px 8px #59212a0d; transition:background .16s ease,box-shadow .16s ease,transform .16s ease; }
+.app-shell .btn:hover:not(:disabled) { box-shadow:0 5px 13px #59212a24; }
+.app-shell .btn:active:not(:disabled) { transform:translateY(1px); }
+.app-shell .btn-primary { background:linear-gradient(135deg,#c84655,#9c293c); border:1px solid #d95d67; box-shadow:0 5px 12px #912d3c33,inset 0 1px 0 #fff3; }
+.app-shell .top-icon,.app-shell .theme-toggle { border:1px solid var(--crm-glass-line); border-radius:13px; background:var(--crm-glass); }
+.app-shell .dashboard-stats .stat-card { border:1px solid #ffffff20; box-shadow:0 8px 22px #60212d24,inset 0 1px 0 #fff2; }
+.app-shell .dashboard-stats .stat-symbol { background:#ffffff16; border-color:#ffffff50; border-radius:15px; }
+.app-shell .mineiro-hero { min-height:245px; border:1px solid #f7c3c62e; border-radius:24px; background:radial-gradient(ellipse at 82% 40%,#ee826e66,transparent 56%),linear-gradient(112deg,#b73c4b,#752d3d 60%,#3a161e); box-shadow:0 16px 34px #52212b30,inset 0 1px 0 #fff3; }
+.app-shell .mineiro-hero-copy { max-width:70%; }
+.app-shell .mineiro-hero.has-attendant .mineiro-hero-copy { max-width:55%; }
+.app-shell .mineiro-attendant { width:47%;height:100%;object-fit:contain;object-position:right bottom; filter:drop-shadow(0 8px 14px #2c0e16aa); }
+.app-shell .mineiro-hero .btn { border:1px solid #fff7; background:#fff1ed; border-radius:20px; }
+.app-shell .restaurant-logo,.app-shell .dashboard-profile-heading img { background:#32151b; }
+@media(min-width:1021px) {
+  .app-shell .app-frame { gap:14px; }
+  .app-shell .crm-left-rail { border-radius:0 22px 22px 0; }
+}
+@media(max-width:760px) {
+  .app-shell .topbar { padding-top:8px;padding-bottom:8px; }
+  .app-shell .mineiro-hero { min-height:180px; padding:16px; border-radius:18px; }
+  .app-shell .mineiro-hero.has-attendant .mineiro-hero-copy { max-width:58%; }
+  .app-shell .mineiro-attendant { width:44%; }
+  .app-shell .card,.app-shell .pdv-panel { border-radius:16px; }
+  .app-shell .dashboard-stats .stat-card { border-radius:16px; }
+}
+@media(prefers-reduced-motion:reduce) { .app-shell .btn { transition:none; } }
