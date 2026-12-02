@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { verifyWebhookRequest } from "@lovable.dev/webhooks-js";
+import { stampMineiroInbox } from "@/lib/mineiro-inbox.server.mjs";
 
 export const Route = createFileRoute("/api/public/whatsapp/webhook")({
   server: { handlers: {
@@ -25,7 +26,8 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
         catch { return new Response("Unsupported payload or CRM unavailable", { status: 422 }); }
         if (!result.changed) return new Response("ok");
         const saved = await supabaseAdmin.from("crm_state").update({
-          state: result.state, revision: previous.data.revision + 1, saved_at: new Date().toISOString()
+          state: stampMineiroInbox(result.state, result.count, previous.data.revision + 1),
+          revision: previous.data.revision + 1, saved_at: new Date().toISOString()
         }).eq("id",1).eq("revision",previous.data.revision).select("revision").maybeSingle();
         if (saved.error) return new Response("Storage failed", { status: 503 });
         if (saved.data) return new Response("ok");
