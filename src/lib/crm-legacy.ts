@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { saveCrmStateWithDeliveryPush } from "@/lib/delivery-push.functions";
+import type { Json } from "@/integrations/supabase/types";
 
 /**
  * Boots the original CRM (plain scripts in public/legacy) inside this app.
@@ -37,13 +39,13 @@ async function handleState(init?: RequestInit): Promise<Response> {
   }
   const expected = Number(input.expectedRevision);
   if (!Number.isSafeInteger(expected) || expected < 0) return jsonResponse({ error: "Revisão inválida." }, 400);
-  const { data, error } = await supabase.rpc("save_crm_state", {
-    expected_revision: expected,
-    new_state: input.state as never,
-  });
-  if (error || !data) return jsonResponse({ error: "Não foi possível salvar os dados." }, 503);
-  const result = data as { status?: number };
-  return jsonResponse(result, Number(result.status) || 200);
+  try {
+    const data=await saveCrmStateWithDeliveryPush({data:{expectedRevision:expected,state:input.state as Json}});
+    const result=data as {status?:number};
+    return jsonResponse(result,Number(result.status)||200);
+  } catch {
+    return jsonResponse({error:"Não foi possível salvar os dados."},503);
+  }
 }
 
 function installStateBridge() {

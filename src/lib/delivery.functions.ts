@@ -102,7 +102,7 @@ export const deliveryApi = createServerFn({method:"POST"})
       state.orders=orders;
       const saved=await db.from("crm_state").update({state:state as Json,revision:row.revision+1,saved_at:now,saved_by:user.id}).eq("id",1).eq("revision",row.revision).select("revision").maybeSingle();
       if(saved.error) throw new Error("Não foi possível salvar a operação.");
-      if(saved.data) return {ok:true};
+      if(saved.data) { if(data.action==="transfer"){try{const {sendDeliveryPush}=await import("./delivery-push.server");await sendDeliveryPush(data.driverId);}catch{/* Keep the saved transfer. */}} return {ok:true}; }
     }
     throw new Error("O CRM está atualizando. Tente novamente.");
   });
