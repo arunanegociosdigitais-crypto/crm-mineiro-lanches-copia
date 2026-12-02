@@ -325,16 +325,41 @@ function mergeCloudState(remoteState, localState) {
 }
 
 
-// Merge concurrent courier-only mutations without replacing unrelated admin data.
+// Allow only newly prepended, unchanged WhatsApp inbox records in a concurrent save.
+function mergeMineiroWhatsAppCaptures(before, after, current) {
+  if (![before, after, current].every(Array.isArray) || after.length <= before.length) return null;
+  const count = after.length - before.length;
+  const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!equal(after.slice(count), before)) return null;
+  const remaining = current.slice(), added = [], incomingIds = new Set();
+  for (const row of after.slice(0, count)) {
+    if (!row || row.whatsappSource !== "lovable" || row.kind !== "conversation" ||
+        typeof row.whatsappMessageId !== "string" || !row.whatsappMessageId ||
+        row.id !== "wa-event-" + row.whatsappMessageId || incomingIds.has(row.id)) return null;
+    incomingIds.add(row.id);
+    const existing = remaining.findIndex(item => item?.id === row.id);
+    if (existing >= 0 && !equal(remaining[existing], row)) return null;
+    if (existing >= 0) remaining.splice(existing, 1);
+    added.push(row);
+  }
+  return [...added, ...remaining];
+}
+
+// Merge concurrent courier and WhatsApp inbox updates without replacing unrelated admin data.
 function mergeMineiroConcurrentChanges(base,local,remote){
   if(!base||!local||!remote||!Array.isArray(base.orders)||!Array.isArray(remote.orders)||!Array.isArray(local.orders))return null;
   const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
   const fields=new Set(["driverId","driverName","assignedAt","handoffHistory","driverPaymentReceived","driverPaymentMethod","driverPaymentAt","driverSettlement","driverSettlementAt","driverSettlementConfirmed","driverSettlementConfirmedAt","status","completedAt","payments"]);
+  let mergedCaptures;
   for(const key of new Set([...Object.keys(base),...Object.keys(remote)])){
-    if(key!=="orders"&&key!=="driverExpenses"&&!eq(base[key],remote[key]))return null;
+    if(key==="orders"||key==="driverExpenses"||eq(base[key],remote[key]))continue;
+    if(key!=="manualCaptures")return null;
+    mergedCaptures=mergeMineiroWhatsAppCaptures(base[key]??[],remote[key],local[key]??[]);
+    if(!mergedCaptures)return null;
   }
   if(base.orders.length!==remote.orders.length)return null;
   const next=JSON.parse(JSON.stringify(local));
+  if(mergedCaptures)next.manualCaptures=mergedCaptures;
   for(const order of remote.orders){
     const old=base.orders.find(o=>o.id===order.id);
     if(!old)return null;

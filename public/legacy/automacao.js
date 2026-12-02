@@ -623,9 +623,10 @@ function waAudience(f){
 }
 
 function waRender(){
- const tab=ui.waTab||"Visão geral", tabs=["Visão geral","Funis inteligentes","Campanhas","Editor visual","Conversas e envios","IA e controles"];
+ const tab=ui.waTab||"Conversas e envios", tabs=["Conversas e envios","Visão geral","Funis inteligentes","Campanhas","Editor visual","IA e controles"];
  const nav=`<nav class="wa-nav">${tabs.map(t=>`<button type="button" data-wa-tab="${safe(t)}" aria-current="${t===tab?"page":"false"}">${safe(t)}</button>`).join("")}</nav>`;
- const notice=`<div class="wa-status">${icon("lock")}<div><strong>Envios automáticos indisponíveis</strong><span>Integração WhatsApp Business do Lovable identificada no catálogo. A conexão do número, o receptor publicado e o serviço de execução ainda não foram validados. Nenhuma mensagem será disparada por este painel.</span></div></div>`;
+ const latest=waInboxRows(state).find(r=>r.whatsappSource==="lovable"&&r.whatsappMessageId);
+ const notice=`<div class="wa-status">${icon("lock")}<div><strong>WhatsApp em modo de captação</strong><span>${latest?"Última mensagem oficial registrada: "+safe(dateTime(latest.createdAt))+".":"Ainda não há mensagem oficial registrada nesta caixa."} O CRM não envia respostas nem cria pedidos automaticamente.</span></div></div>`;
  const records=state.whatsappDrafts||[], funnels=waFunnels(), enabled=funnels.filter(f=>f.enabled).length;
  let body="";
  if(tab==="Visão geral"){
