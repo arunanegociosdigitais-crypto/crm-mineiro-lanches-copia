@@ -277,29 +277,8 @@ html[data-theme="dark"] {
   max-width:100%; min-width:0; padding:6px 8px 0 0; box-sizing:border-box;
   align-self:end; object-fit:contain; object-position:center bottom; filter:none;
 }
-@container (min-width:640px) {
-  .app-shell[data-current-view="home"] .content-stack {
-    display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
-    grid-template-rows:auto auto auto auto auto; gap:14px; align-items:start;
-  }
-  .app-shell[data-current-view="home"] .mineiro-hero { grid-area:1/1; align-self:stretch; }
-  .app-shell[data-current-view="home"] .dashboard-stats { grid-area:1/2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-self:stretch; }
-  .app-shell[data-current-view="home"] .dashboard-stats .stat-card { min-height:100px; padding:10px; gap:6px; flex-direction:column; align-items:flex-start; }
-  .app-shell[data-current-view="home"] .dashboard-stats .stat-value { font-size:clamp(17px,1.5vw,24px); }
-  .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
-  .app-shell[data-current-view="home"] .dashboard-activity-card { grid-area:2/1; }
-  .app-shell[data-current-view="home"] .dashboard-profile-card { grid-column:2; grid-row:2 / span 2; }
-  .app-shell[data-current-view="home"] .dashboard-orders-card { grid-area:3/1; }
-  .app-shell[data-current-view="home"] .dashboard-tables-card { grid-column:1/-1;grid-row:4; }
-  .app-shell[data-current-view="home"] .dashboard-orders-period { grid-column:1/-1;grid-row:5; }
-}
-@container (max-width:639px) {
-  .app-shell[data-current-view="home"] .content-stack { display:flex;flex-direction:column; }
-  .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
-  .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant { height:clamp(165px,46cqw,240px); padding-right:4px; }
-  .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-hero-copy { padding:14px; }
-  .app-shell[data-current-view="home"] .mineiro-hero h2 { font-size:clamp(18px,5cqw,25px); overflow-wrap:anywhere; }
-}
+
+
 
 /* Unified Mineiro glass palette; preserve the original CRM modules and full-color attendant. */
 :root{--crm-yellow:#ffd21a;--yellow:#ffd21a;--accent:#ffd21a;--crm-paper:#f5f3ed;--crm-rail:#25241f;--crm-glass:rgba(255,255,255,.86);--crm-glass-line:#d8cfbc;--crm-shadow:0 10px 30px #3a2f1410;--mineiro-highlight:#ffffffd9;--mineiro-bg:radial-gradient(ellipse at 95% 0%,#ffdc6c38,transparent 47%),radial-gradient(ellipse at 5% 85%,#e9dfc34d,transparent 50%),#f5f3ed}
@@ -333,20 +312,36 @@ html[data-theme="dark"]{--crm-yellow:#ffd21a;--yellow:#ffd21a;--accent:#ffd21a;-
 .app-shell .mineiro-hero p{color:#50452c;max-width:38ch}
 .app-shell .mineiro-hero .btn{background:#ffd21a;color:#242014;border:1px solid #e6bb24;border-radius:12px}
 .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant{filter:none;object-fit:contain}
-@container (min-width:640px){
- .app-shell[data-current-view="home"] .content-stack{grid-template-columns:minmax(210px,1fr) minmax(0,2.7fr);grid-template-rows:auto;gap:16px}
- .app-shell[data-current-view="home"] .mineiro-hero{grid-area:1/1/2/3}
- .app-shell[data-current-view="home"] .mineiro-hero.has-attendant{grid-template-columns:minmax(0,1fr) minmax(155px,36%)}
- .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant{height:clamp(190px,22cqw,280px);max-width:340px;justify-self:end}
- .app-shell[data-current-view="home"] .dashboard-stats{grid-area:2/1/3/3;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
- .app-shell[data-current-view="home"] .dashboard-profile-card{grid-area:3/1/5/2}
- .app-shell[data-current-view="home"] .dashboard-activity-card{grid-area:3/2}
- .app-shell[data-current-view="home"] .dashboard-orders-card{grid-area:4/2}
- .app-shell[data-current-view="home"] .dashboard-tables-card{grid-area:5/1/6/3}
- .app-shell[data-current-view="home"] .dashboard-orders-period{grid-area:6/1/7/3}
+
+
+
+
+/* Restore the imported CRM's original dashboard arrangement, without the experimental hero.
+   The attendant lives in the original lateral establishment panel. */
+.app-shell[data-current-view="home"] .main-area { container-type:inline-size; }
+.app-shell[data-current-view="home"] .content-stack { display:grid;grid-template-columns:minmax(230px,.34fr) minmax(0,1.66fr);gap:15px;align-items:stretch;grid-template-rows:none; }
+.app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
+.app-shell[data-current-view="home"] .dashboard-stats { grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px; }
+.app-shell[data-current-view="home"] .dashboard-stats .stat-card { min-height:118px;padding:clamp(12px,1.4vw,19px);gap:10px;flex-direction:row;align-items:center; }
+.app-shell[data-current-view="home"] .dashboard-stats .stat-value { font-size:clamp(19px,2vw,30px); }
+.app-shell[data-current-view="home"] .dashboard-profile-card { grid-column:1;grid-row:2/span 2; }
+.app-shell[data-current-view="home"] .dashboard-activity-card { grid-column:2;grid-row:2; }
+.app-shell[data-current-view="home"] .dashboard-orders-card { grid-column:2;grid-row:3; }
+.app-shell[data-current-view="home"] .dashboard-tables-card { grid-column:1/-1;grid-row:4; }
+.app-shell[data-current-view="home"] .dashboard-orders-period { grid-column:1/-1;grid-row:5; }
+.app-shell .dashboard-side-attendant { display:block;margin:4px 12px 18px;padding:0;min-width:0;background:transparent;overflow:visible;border:0;border-radius:0;box-shadow:none; }
+.app-shell .dashboard-side-attendant img { display:block;width:100%;height:auto;max-width:100%;max-height:320px;object-fit:contain;object-position:center;aspect-ratio:784/800;filter:none;opacity:1;mix-blend-mode:normal;background:transparent;border:0;border-radius:0; }
+@container (max-width:900px) {
+  .app-shell[data-current-view="home"] .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-@container (min-width:640px) and (max-width:850px){.app-shell[data-current-view="home"] .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:639px){
- .app-shell[data-current-view="home"] .mineiro-hero.has-attendant{grid-template-columns:minmax(0,1fr) minmax(96px,42%)}
- .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant{height:clamp(125px,42cqw,220px)}
+@container (max-width:620px) {
+  .app-shell[data-current-view="home"] .content-stack { display:flex;flex-direction:column;gap:14px; }
+  .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
+  .app-shell[data-current-view="home"] .dashboard-stats { order:0; }
+  .app-shell[data-current-view="home"] .dashboard-activity-card { order:1; }
+  .app-shell[data-current-view="home"] .dashboard-profile-card { order:2; }
+  .app-shell[data-current-view="home"] .dashboard-orders-card { order:3; }
+  .app-shell[data-current-view="home"] .dashboard-tables-card { order:4; }
+  .app-shell[data-current-view="home"] .dashboard-orders-period { order:5; }
+  .app-shell .dashboard-side-attendant { max-width:220px;margin-inline:auto; }
 }
