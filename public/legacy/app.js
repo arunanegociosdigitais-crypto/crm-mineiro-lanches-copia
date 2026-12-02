@@ -234,6 +234,45 @@ let consumerCloudStatus = "loading";
 let consumerCloudSaveTimer = null;
 let consumerCloudSaveInFlight = false;
 let consumerCloudWriteVersion = 0;
+let mineiroDriverRegistry = [];
+let mineiroDriverRegistryReady = false;
+let mineiroCloudSyncBusy = false;
+function applyMineiroDriverAssignments() {
+  if (!mineiroDriverRegistryReady) return;
+  const chosen = mineiroDriverRegistry.find(d => d.id === state.business?.defaultDriverId) || (mineiroDriverRegistry.length === 1 ? mineiroDriverRegistry[0] : null);
+  for (const order of state.orders || []) {
+    if (order.type !== "Delivery" || ["Concluído","Cancelado"].includes(order.status) || order.driverId) continue;
+    const matched = order.driverName ? mineiroDriverRegistry.find(d => d.name === order.driverName) : chosen;
+    if (matched) { order.driverId=matched.id;order.driverName=matched.name;order.assignedAt=nowIso(); }
+  }
+}
+async function refreshMineiroSharedState() {
+  if (!consumerStateReady || consumerCloudStatus !== "saved" || consumerCloudSaveInFlight || mineiroCloudSyncBusy || ui.modal || ui.view === "pdv") return;
+  const version=consumerCloudWriteVersion;
+  mineiroCloudSyncBusy=true;
+  try {
+    const response=await fetch("/api/state",{cache:"no-store"});
+    if(!response.ok)return;
+    const remote=await response.json();
+    if(!remote.state || Number(remote.revision)<=consumerCloudRevision || version!==consumerCloudWriteVersion || consumerCloudSaveInFlight || consumerCloudStatus!=="saved" || ui.modal || ui.view==="pdv")return;
+    state=remote.state; consumerCloudRevision=Number(remote.revision);
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); if(remote.savedAt)localStorage.setItem(CLOUD_UPDATED_KEY,remote.savedAt);
+    render();
+  }catch(_){}finally{mineiroCloudSyncBusy=false;}
+}
+window.addEventListener("mineiro:driver-registry",event=>{
+  mineiroDriverRegistry=Array.isArray(event.detail)?event.detail:[];
+  mineiroDriverRegistryReady=true;
+  if(consumerStateReady)window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));
+});
+window.addEventListener("mineiro:set-default-driver",event=>{
+  if(!consumerStateReady)return;
+  const id=String(event.detail||""); if(id&&!mineiroDriverRegistry.some(d=>d.id===id))return;
+  state.business.defaultDriverId=id; persist(); render();
+});
+window.addEventListener("mineiro:refresh-crm",()=>void refreshMineiroSharedState());
+setInterval(refreshMineiroSharedState,3000);
+
 let ui = {
   view: "home", modal: null, topTab: "Principal", category: "Todas", settingsTab: "Estabelecimento",
   filters: { customers: "", products: "", orders: "", delivery: "", catalog: "" },
@@ -301,7 +340,6 @@ async function saveConsumerStateToCloud() {
     });
     const result = await response.json();
     if (response.status === 409) {
-      consumerCloudRevision = Number(result.revision) || consumerCloudRevision;
       updateConsumerCloudStatus("conflict");
       return;
     }
@@ -356,6 +394,7 @@ async function initializeConsumerCloudState() {
     consumerCloudStatus = "offline";
   }
   consumerStateReady = true;
+  window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));
   render();
   if (needsSave && consumerCloudStatus !== "offline") {
     consumerCloudWriteVersion += 1;
@@ -364,6 +403,7 @@ async function initializeConsumerCloudState() {
 }
 
 function persist() {
+  applyMineiroDriverAssignments();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (_) { notify("Não foi possível salvar os dados neste navegador.", "error"); }
   if (consumerStateReady) {
@@ -715,7 +755,7 @@ function renderDelivery() {
     return '<section class="delivery-column"><h3><span class="legend-dot ' + (status === "Saiu para entrega" ? "ready" : status === "Em preparo" ? "busy" : "") + '"></span>' + status + '<span>' + matching.length + '</span></h3>' + (cards || empty("truck", "Sem pedidos nesta etapa", "Novos pedidos aparecerão aqui.")) + '</section>';
   }).join("");
   const historyRows = periodDeliveries.length ? periodDeliveries.map(order => '<tr data-action="view-order" data-order-id="' + safe(order.id) + '" style="cursor:pointer"><td>' + dateTime(order.completedAt || order.createdAt) + '</td><td class="primary-cell">' + safe(order.displayNumber || order.id) + '</td><td>' + safe(customerName(order.customerId)) + '</td><td>' + safe(order.driverName || "—") + '</td><td>' + badge(order.status) + '</td><td class="align-right">' + money(orderTotal(order)) + '</td><td class="align-right text-gold">' + money(order.deliveryFee) + '</td></tr>').join("") : '<tr><td colspan="7">' + empty("truck", "Nenhuma entrega no período", "Cadastre um novo pedido delivery para iniciar o histórico.") + '</td></tr>';
-  return pageHead("Pedidos Delivery", "Gerencie pedidos, endereços, responsáveis e entregas.", btn("Novo pedido", "new-delivery", "btn-primary", "", "plus"), "Principal / Operação")
+  return pageHead("Pedidos Delivery", "Gerencie pedidos, endereços, responsáveis e entregas.", btn("Entregadores", "manage-drivers", "", "", "users") + btn("Novo pedido", "new-delivery", "btn-primary", "", "plus"), "Principal / Operação")
     + '<div class="content-stack">' + renderPeriodControls(range)
     + '<div class="finance-grid finance-grid-four delivery-stats"><div class="card finance-card"><span>Pedidos delivery no período</span><strong>' + periodDeliveries.length + '</strong></div><div class="card finance-card"><span>Entregas concluídas</span><strong>' + periodDeliveries.filter(order => order.status === "Concluído").length + '</strong></div><div class="card finance-card"><span>Em andamento agora</span><strong>' + allActive.length + '</strong></div><div class="card finance-card"><span>Taxas de entrega · repasse</span><strong class="text-gold">' + money(deliveryFeeTotal(registeredDeliveries)) + '</strong></div></div>'
     + '<div class="delivery-fee-note">A taxa fica separada do faturamento da empresa. Endereço e link do mapa são informados manualmente no pedido.</div>'
@@ -1086,7 +1126,7 @@ function renderOrderItemModal(index) {
 function renderDriverAssignmentModal(order) {
   if (!order) return modalShell("Entregador", "Pedido não encontrado.", btn("Fechar", "close-modal"));
   const previous=order.driverName || "";
-  const body='<form class="modal-form" data-form="driver-assignment"><input type="hidden" name="orderId" value="'+safe(order.id)+'"><label class="form-group"><span class="field-label">Nome do entregador</span><input class="field" name="driverName" required value="'+safe(previous)+'" placeholder="Digite o nome do entregador"></label><div class="modal-note">Atribuir um novo nome transfere o pedido. O entregador anterior deixa de vê-lo na lista ativa; o histórico continua no CRM.</div></form>';
+  const body='<form class="modal-form" data-form="driver-assignment"><input type="hidden" name="orderId" value="'+safe(order.id)+'"><label class="form-group"><span class="field-label">Entregador cadastrado</span><select class="select" name="driverId" required><option value="">Selecione</option>'+mineiroDriverRegistry.map(d=>'<option value="'+safe(d.id)+'" '+(order.driverId===d.id||(!order.driverId&&previous===d.name)?"selected":"")+'>'+safe(d.name)+'</option>').join("")+'</select></label><div class="modal-note">Atribuir um novo nome transfere o pedido. O entregador anterior deixa de vê-lo na lista ativa; o histórico continua no CRM.</div></form>';
   return modalShell(previous ? "Transferir entrega" : "Atribuir entregador",body,btn("Cancelar","close-modal")+'<span class="spacer"></span><button class="btn btn-primary" type="button" data-action="submit-modal-form">Salvar atribuição</button>');
 }
 function renderDeliveryMapModal(order) {
@@ -1403,6 +1443,7 @@ ROOT.addEventListener("click", event => {
   if (action === "open-menu") { setView("menu"); return; }
   if (action === "open-customers") { setView("customers"); return; }
   if (action === "open-ads-funnel") { setView("adsFunnel"); return; }
+  if (action === "manage-drivers") { window.dispatchEvent(new Event("mineiro:manage-drivers")); return; }
   if (action === "assign-delivery") { const order = state.orders.find(item => item.id === target.dataset.orderId); if (order) openModal("driverAssignment", { order }); return; }
   if (action === "view-delivery-map") { const order = state.orders.find(item => item.id === target.dataset.orderId); if (order) openModal("deliveryMap", { order }); return; }
   if (action === "open-muse-local") {
@@ -1535,14 +1576,16 @@ ROOT.addEventListener("submit", event => {
   }
   if (form.dataset.form === "driver-assignment") {
     const order = state.orders.find(item => String(item.id) === String(data.orderId));
-    const driverName = String(data.driverName || "").trim();
-    if (!order || !driverName) return notify("Informe o nome do entregador.", "error");
+    const registered = mineiroDriverRegistry.find(d=>d.id===String(data.driverId||""));
+    const driverName = registered?.name;
+    if (!order || !registered || !driverName) return notify("Selecione um entregador cadastrado.", "error");
     const previous = String(order.driverName || "").trim();
     if (previous !== driverName) {
       order.handoffHistory ||= [];
       if (previous) order.handoffHistory.push({ from: previous, to: driverName, changedAt: nowIso() });
       order.driverName = driverName; order.assignedAt = nowIso();
     }
+    order.driverId=registered.id; if(!order.assignedAt)order.assignedAt=nowIso();
     persist(); ui.modal = null; render(); notify(previous ? "Entrega transferida." : "Entregador atribuído."); return;
   }
   if (form.dataset.form === "order-item") {

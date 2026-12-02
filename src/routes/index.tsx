@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { bootLegacyCrm } from "@/lib/crm-legacy";
+import { DriverPanel, DriverManager } from "@/components/DriverPanel";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,6 +35,7 @@ function CrmPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState<Status>("checking");
   const [email, setEmail] = useState("");
+  const [driver, setDriver] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,6 +46,9 @@ function CrmPage() {
         return;
       }
       setEmail(data.session.user.email ?? "");
+      const verified = await supabase.auth.getUser();
+      if (cancelled) return;
+      if (!verified.error && verified.data.user?.app_metadata?.mineiro_role === "driver") { setDriver(true); setStatus("ready"); return; }
       const { data: member, error } = await supabase.rpc("is_crm_member");
       if (cancelled) return;
       if (error) return setStatus("error");
@@ -64,9 +69,11 @@ function CrmPage() {
     };
   }, [navigate]);
 
+  if (driver) return <DriverPanel />;
   return (
     <>
       <main id="app" aria-live="polite" />
+      {status === "ready" && <DriverManager />}
       {status !== "ready" && (
         <div style={overlay}>
           <div style={{ maxWidth: 420 }}>
