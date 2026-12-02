@@ -23,12 +23,14 @@ const titles: Record<Mode, string> = {
 function LoginPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
+  const [driverAccess, setDriverAccess] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [invitation, setInvitation] = useState("");
 
   useEffect(() => {
+    setDriverAccess(new URLSearchParams(window.location.search).get("perfil") === "entregador");
     const hash = window.location.hash;
     if (!hash.startsWith("#ativar=")) return;
     const token = hash.slice("#ativar=".length);
@@ -140,9 +142,9 @@ function LoginPage() {
   );
 
   return (
-    <LoginShell title={titles[mode]}>
+    <LoginShell title={driverAccess && mode === "signin" ? "Acesso do entregador" : titles[mode]}>
       <p>
-        {mode === "signin" && "Use seu usuário ou e-mail e a senha do estabelecimento."}
+        {mode === "signin" && (driverAccess ? "Entre com o e-mail e a senha cadastrados pelo administrador para acessar suas ordens de serviço." : "Use seu usuário ou e-mail e a senha do estabelecimento.")}
         {mode === "signup" && "Use o e-mail autorizado do estabelecimento e escolha uma senha. Vamos confirmar o e-mail antes de liberar o acesso."}
         {mode === "forgot" && "Informe seu e-mail para receber um link e escolher uma nova senha."}
       </p>
@@ -175,9 +177,10 @@ function LoginPage() {
       </form>
       <div className="link-row">
         {mode !== "signin" && <button type="button" className="link-btn" onClick={() => switchTo("signin")}>Já tenho senha</button>}
-        {mode !== "signup" && <button type="button" className="link-btn" onClick={() => switchTo("signup")}>Primeiro acesso</button>}
+        {!driverAccess && mode !== "signup" && <button type="button" className="link-btn" onClick={() => switchTo("signup")}>Primeiro acesso</button>}
         {mode !== "forgot" && <button type="button" className="link-btn" onClick={() => switchTo("forgot")}>Esqueci a senha</button>}
       </div>
+      <div className="link-row"><a className="link-btn" href={driverAccess ? "/login" : "/login?perfil=entregador"}>{driverAccess ? "Acesso administrativo" : "Acesso do entregador"}</a></div>
       <small>Seu acesso fica salvo neste navegador.</small>
     </LoginShell>
   );

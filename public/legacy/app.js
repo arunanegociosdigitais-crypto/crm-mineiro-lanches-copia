@@ -267,7 +267,7 @@ async function refreshMineiroSharedState() {
 window.addEventListener("mineiro:driver-registry",event=>{
   mineiroDriverRegistry=Array.isArray(event.detail)?event.detail:[];
   mineiroDriverRegistryReady=true;
-  if(consumerStateReady){window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));if(consumerCloudStatus!=="conflict"&&applyMineiroDriverAssignments()){persist();if(!ui.modal&&ui.view!=="pdv")render();}}
+  if(consumerStateReady){window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));if(consumerCloudStatus!=="conflict"&&applyMineiroDriverAssignments()){persist();if(!ui.modal&&ui.view!=="pdv")render();}else if(ui.view==="drivers"&&!ui.modal)render();}
 });
 window.addEventListener("mineiro:set-default-driver",event=>{
   if(!consumerStateReady)return;
@@ -549,7 +549,7 @@ const sideGroups = [
   ] },
   { module: "ADM", label: "Operação", items: [
     ["pdv", "Caixa / PDV", "register", "F5"], ["tables", "Mesas / Comandas", "table", "F3"],
-    ["delivery", "Delivery", "truck", "F4"], ["queue", "Fila de Atendimento", "queue"],
+    ["delivery", "Delivery", "truck", "F4"], ["drivers", "Entregadores", "users"], ["queue", "Fila de Atendimento", "queue"],
     ["scheduled", "Agendados", "calendar"], ["orders", "Pedidos", "order"], ["customers", "Clientes", "users", "F11"]
   ] },
   { module: "ADM", label: "Cardápio e produtos", items: [
@@ -579,7 +579,7 @@ function activeTopTab(view) {
   return "Principal";
 }
 function renderTopbar() {
-  const labels = { home: "Visão geral", business: "Meu Negócio", pdv: "Caixa / PDV", tables: "Mesas / Comandas", delivery: "Delivery", queue: "Fila de Atendimento", scheduled: "Agendados", marketing: "Marketing", reports: "Relatórios", customers: "Clientes", products: "Produtos", inventory: "Estoque", finance: "Financeiro / Fiados", cashHistory: "Histórico do Caixa", orders: "Pedidos", bestsellers: "Mais vendidos", ranking: "Ranking", menu: "Cardápio Digital", settings: "Configurações", adsFunnel: "Ads e Funil", whatsappBusiness: "WhatsApp Business", museAdmin: "Automação", museAutomation: "Automação" };
+  const labels = { home: "Visão geral", business: "Meu Negócio", pdv: "Caixa / PDV", tables: "Mesas / Comandas", delivery: "Delivery", drivers: "Central de Entregadores", queue: "Fila de Atendimento", scheduled: "Agendados", marketing: "Marketing", reports: "Relatórios", customers: "Clientes", products: "Produtos", inventory: "Estoque", finance: "Financeiro / Fiados", cashHistory: "Histórico do Caixa", orders: "Pedidos", bestsellers: "Mais vendidos", ranking: "Ranking", menu: "Cardápio Digital", settings: "Configurações", adsFunnel: "Ads e Funil", whatsappBusiness: "WhatsApp Business", museAdmin: "Automação", museAutomation: "Automação" };
   return `<header class="topbar"><button class="top-menu-toggle" type="button" data-action="toggle-sidebar" aria-controls="crm-navigation" aria-label="Menu de navegação">${icon("menu")}</button><div class="topbar-heading"><strong>${safe(labels[ui.view] || "CRM Hambúrgueria")}</strong><small><img class="topbar-brand-logo" src="${safe(businessBrandImage("logoPng"))}" alt="Mineiro Lanches"></small></div><button class="top-search" type="button" data-action="global-search" aria-label="Pesquisar no CRM Hambúrgueria">${icon("search")}<span>Pesquisar no CRM Hambúrgueria</span></button><div class="topbar-spacer"></div><button class="theme-toggle" type="button" data-action="theme" aria-label="Alternar modo de cor" title="Alternar modo de cor">${icon(ui.theme === "dark" ? "moon" : "sun")}<span>${ui.theme === "dark" ? "Modo escuro" : "Modo claro"}</span><i class="theme-switch ${ui.theme === "dark" ? "on" : ""}"></i></button><button class="top-icon" type="button" title="Ajuda" data-action="help">${icon("help")}</button><button class="top-icon" type="button" title="Notificações" data-action="notifications">${icon("bell")}</button><button class="user-button" type="button" data-action="user-menu"><span class="user-avatar">${safe((state.operator || "D").slice(0, 1).toUpperCase())}</span><span class="user-name">${safe(state.operator || "Débora")}</span></button></header>`;
 }
 function renderCashPriorityButton() {
@@ -779,6 +779,37 @@ function renderTables() {
 }
 
 
+
+function renderDriverAdmin() {
+  const range=financeRange();
+  const all=state.orders.filter(o=>o.type==="Delivery"&&o.status!=="Cancelado");
+  const pending=all.filter(o=>o.status!=="Concluído");
+  const completed=all.filter(o=>o.status==="Concluído"&&inFinanceRange(o.completedAt||o.createdAt,range));
+  const assigned=pending.filter(o=>o.driverId);
+  const settled=completed.filter(o=>o.driverSettlement===true);
+  const unpaid=completed.filter(o=>o.driverSettlement!==true);
+  const defaultDriver=mineiroDriverRegistry.find(d=>d.id===state.business?.defaultDriverId);
+  const roster=mineiroDriverRegistry.map(d=>{
+    const activeCount=pending.filter(o=>o.driverId===d.id).length;
+    const done=completed.filter(o=>o.driverId===d.id);
+    const due=done.filter(o=>o.driverSettlement!==true).reduce((s,o)=>s+num(o.deliveryFee),0);
+    const expenses=(state.driverExpenses||[]).filter(e=>e.driverId===d.id&&inFinanceRange(e.createdAt,range)).reduce((s,e)=>s+num(e.amount),0);
+    return '<tr><td class="primary-cell">'+safe(d.name)+(defaultDriver?.id===d.id?' <span class="badge yellow">Padrão</span>':'')+'<div class="secondary-cell">'+safe(d.email||"")+'</div></td><td>'+activeCount+'</td><td>'+done.length+'</td><td class="align-right">'+money(deliveryFeeTotal(done))+'</td><td class="align-right">'+money(expenses)+'</td><td class="align-right">'+money(due)+'</td></tr>';
+  }).join("");
+  const rows=[...pending,...completed].sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""))).map(o=>{
+    const address=o.deliveryAddress||getCustomer(o.customerId)?.address||"";
+    const paid=o.driverPaymentReceived===true;
+    const settlement=o.driverSettlementConfirmed===true?"Confirmado":o.driverSettlement===true?"Aguardando confirmação":"Pendente";
+    return '<tr><td class="primary-cell">#'+safe(o.displayNumber||o.id)+'<div class="secondary-cell">'+dateTime(o.createdAt)+'</div></td><td>'+safe(customerName(o.customerId))+'<div class="secondary-cell">'+safe(address)+'</div></td><td>'+safe(o.driverName||"Sem responsável")+'</td><td>'+badge(o.status)+'</td><td><span class="badge '+(paid?'green':'yellow')+'">'+(paid?'Recebido':'Sem receber')+'</span>'+(o.driverPaymentMethod?' · '+safe(o.driverPaymentMethod):'')+'</td><td>'+safe(settlement)+'</td><td class="align-right">'+money(o.deliveryFee)+'</td><td class="align-right">'+(o.status!=="Concluído"?'<button type="button" class="btn btn-small" data-action="assign-delivery" data-order-id="'+safe(o.id)+'">'+(o.driverId?'Transferir':'Atribuir')+'</button>':'<button type="button" class="btn btn-small" data-action="view-order" data-order-id="'+safe(o.id)+'">Ver</button>')+'</td></tr>';
+  }).join("");
+  return pageHead("Central de Entregadores","Administração das ordens de serviço, acessos e acertos dos entregadores.","","Principal / Operação")+
+  '<div class="driver-admin-module content-stack"><section class="driver-access-grid"><article class="card driver-access-card"><div class="card-body"><span class="driver-access-icon">'+icon("users")+'</span><span class="driver-access-label">ACESSO ADMINISTRATIVO</span><h2>ADM · Entregadores</h2><p>Cadastre os entregadores, defina quem recebe os novos pedidos e registre os acertos.</p><div class="driver-access-actions">'+btn("Cadastrar / gerenciar","manage-drivers","btn-primary","","plus")+'<button type="button" class="btn" data-view="delivery">'+icon("truck")+'Pedidos Delivery</button></div></div></article><article class="card driver-access-card"><div class="card-body"><span class="driver-access-icon">'+icon("truck")+'</span><span class="driver-access-label">ACESSO INDEPENDENTE · MOBILE</span><h2>Painel do entregador</h2><p>Link exclusivo de entrada. Cada entregador entra com a própria conta e visualiza somente as suas ordens.</p><div class="driver-access-actions"><a class="btn btn-primary" href="/login?perfil=entregador" target="_blank" rel="noopener">'+icon("lock")+'Abrir acesso do entregador</a>'+btn("Copiar link","copy-driver-login","","","link")+'</div><small>Para testar sem substituir sua sessão ADM, utilize outro aparelho ou janela anônima.</small></div></article></section>'+
+  renderPeriodControls(range)+
+  '<div class="finance-grid finance-grid-four driver-admin-kpis"><div class="card finance-card"><span>Entregadores cadastrados</span><strong>'+(mineiroDriverRegistryReady?mineiroDriverRegistry.length:"—")+'</strong></div><div class="card finance-card"><span>Em andamento · atribuídas</span><strong>'+assigned.length+' / '+pending.length+'</strong></div><div class="card finance-card"><span>Concluídas no período</span><strong>'+completed.length+'</strong></div><div class="card finance-card"><span>Repasse pendente</span><strong>'+money(deliveryFeeTotal(unpaid))+'</strong><small>Pago: '+money(deliveryFeeTotal(settled))+'</small></div></div>'+
+  '<section class="card"><div class="card-head"><h2>Entregadores cadastrados</h2><span class="card-meta">'+(mineiroDriverRegistryReady?'Cadastro sincronizado':'Consultando cadastro…')+'</span><span class="head-spacer"></span>'+btn("Gerenciar acessos e acertos","manage-drivers","","","settings")+'</div><div class="card-body"><div class="driver-default-info">'+icon("truck")+'<span>Envio automático: <b>'+safe(defaultDriver?.name||(mineiroDriverRegistry.length===1?mineiroDriverRegistry[0].name:"Defina um entregador padrão"))+'</b></span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Entregador</th><th>Em andamento</th><th>Concluídas</th><th class="align-right">Taxas</th><th class="align-right">Gastos</th><th class="align-right">A pagar</th></tr></thead><tbody>'+(roster||'<tr><td colspan="6">'+empty("users",mineiroDriverRegistryReady?"Nenhum entregador cadastrado":"Cadastro ainda não carregado","Use Gerenciar acessos e acertos para cadastrar ou atualizar.")+'</td></tr>')+'</tbody></table></div></div></section>'+
+  '<section class="card"><div class="card-head"><h2>Ordens de serviço</h2><span class="card-meta">Em andamento e concluídas no período</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Ordem</th><th>Cliente / endereço</th><th>Entregador</th><th>Status</th><th>Recebimento</th><th>Acerto</th><th class="align-right">Taxa</th><th>Ações</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">'+empty("truck","Nenhuma ordem de serviço","Os pedidos Delivery serão exibidos aqui.")+'</td></tr>')+'</tbody></table></div></section></div>';
+}
+
 function renderDelivery() {
   const range = financeRange();
   const statuses = ["Novo pedido", "Em preparo", "Aguardando entregador", "Saiu para entrega"];
@@ -804,7 +835,7 @@ function renderDelivery() {
     return '<section class="delivery-column"><h3><span class="legend-dot ' + (status === "Saiu para entrega" ? "ready" : status === "Em preparo" ? "busy" : "") + '"></span>' + status + '<span>' + matching.length + '</span></h3>' + (cards || empty("truck", "Sem pedidos nesta etapa", "Novos pedidos aparecerão aqui.")) + '</section>';
   }).join("");
   const historyRows = periodDeliveries.length ? periodDeliveries.map(order => '<tr data-action="view-order" data-order-id="' + safe(order.id) + '" style="cursor:pointer"><td>' + dateTime(order.completedAt || order.createdAt) + '</td><td class="primary-cell">' + safe(order.displayNumber || order.id) + '</td><td>' + safe(customerName(order.customerId)) + '</td><td>' + safe(order.driverName || "—") + '</td><td>' + badge(order.status) + '</td><td class="align-right">' + money(orderTotal(order)) + '</td><td class="align-right text-gold">' + money(order.deliveryFee) + '</td></tr>').join("") : '<tr><td colspan="7">' + empty("truck", "Nenhuma entrega no período", "Cadastre um novo pedido delivery para iniciar o histórico.") + '</td></tr>';
-  return pageHead("Pedidos Delivery", "Gerencie pedidos, endereços, responsáveis e entregas.", btn("Entregadores", "manage-drivers", "", "", "users") + btn("Novo pedido", "new-delivery", "btn-primary", "", "plus"), "Principal / Operação")
+  return pageHead("Pedidos Delivery", "Gerencie pedidos, endereços, responsáveis e entregas.", '<button type="button" class="btn" data-view="drivers">'+icon("users")+'Central de entregadores</button>' + btn("Novo pedido", "new-delivery", "btn-primary", "", "plus"), "Principal / Operação")
     + '<div class="content-stack">' + renderPeriodControls(range)
     + '<div class="finance-grid finance-grid-four delivery-stats"><div class="card finance-card"><span>Pedidos delivery no período</span><strong>' + periodDeliveries.length + '</strong></div><div class="card finance-card"><span>Entregas concluídas</span><strong>' + periodDeliveries.filter(order => order.status === "Concluído").length + '</strong></div><div class="card finance-card"><span>Em andamento agora</span><strong>' + allActive.length + '</strong></div><div class="card finance-card"><span>Taxas de entrega · repasse</span><strong class="text-gold">' + money(deliveryFeeTotal(registeredDeliveries)) + '</strong></div></div>'
     + '<div class="delivery-fee-note">A taxa fica separada do faturamento da empresa. Endereço e link do mapa são informados manualmente no pedido.</div>'
@@ -1059,7 +1090,7 @@ function findOrCreateMuseCustomer(name, phone, address) {
 
 
 function renderMain() {
-  const renderers = { home: renderHome, business: renderBusinessDashboard, pdv: renderPdv, tables: renderTables, delivery: renderDelivery, queue: renderQueue, scheduled: renderScheduled, marketing: renderMarketing, reports: renderReports, customers: renderCustomers, products: renderProducts, inventory: renderInventory, finance: renderFinance, cashHistory: renderCashHistory, orders: renderOrders, bestsellers: renderBestsellers, ranking: renderRanking, menu: renderMenu, settings: renderSettings, adsFunnel: renderAdsFunnel, whatsappBusiness: () => `<div class="automation-area automation-admin">${pageHead("WhatsApp Business", "Central de relacionamento e automações", "", "Relacionamento")}<div class="automation-content">${waRender()}</div></div>`, museAdmin: renderAutomationAdmin, museAutomation: renderAutomationWork };
+  const renderers = { home: renderHome, business: renderBusinessDashboard, pdv: renderPdv, tables: renderTables, delivery: renderDelivery, drivers: renderDriverAdmin, queue: renderQueue, scheduled: renderScheduled, marketing: renderMarketing, reports: renderReports, customers: renderCustomers, products: renderProducts, inventory: renderInventory, finance: renderFinance, cashHistory: renderCashHistory, orders: renderOrders, bestsellers: renderBestsellers, ranking: renderRanking, menu: renderMenu, settings: renderSettings, adsFunnel: renderAdsFunnel, whatsappBusiness: () => `<div class="automation-area automation-admin">${pageHead("WhatsApp Business", "Central de relacionamento e automações", "", "Relacionamento")}<div class="automation-content">${waRender()}</div></div>`, museAdmin: renderAutomationAdmin, museAutomation: renderAutomationWork };
   const view = renderers[ui.view] ? ui.view : "home";
   return renderers[view]();
 }
@@ -1135,7 +1166,7 @@ function renderCouponApplyModal() {
 }
 function renderGlobalSearch() {
   const query = (ui.filters.globalSearch || "").trim().toLowerCase();
-  const modules = [["home", "Painel principal"], ["pdv", "Caixa / novo pedido"], ["delivery", "Pedidos Delivery"], ["finance", "Financeiro e fiados"], ["customers", "Clientes"], ["products", "Produtos"], ["reports", "Relatórios"], ["scheduled", "Agendados"], ["whatsappBusiness", "WhatsApp Business"], ["museAdmin", "Automação · ADM e funil"], ["museAutomation", "Automação · IA e registros do Muse"]].filter(([, label]) => !query || label.toLowerCase().includes(query));
+  const modules = [["home", "Painel principal"], ["pdv", "Caixa / novo pedido"], ["delivery", "Pedidos Delivery"], ["drivers", "Central de Entregadores"], ["finance", "Financeiro e fiados"], ["customers", "Clientes"], ["products", "Produtos"], ["reports", "Relatórios"], ["scheduled", "Agendados"], ["whatsappBusiness", "WhatsApp Business"], ["museAdmin", "Automação · ADM e funil"], ["museAutomation", "Automação · IA e registros do Muse"]].filter(([, label]) => !query || label.toLowerCase().includes(query));
   const products = state.products.filter(item => query && `${item.name} ${item.category}`.toLowerCase().includes(query)).slice(0, 5);
   const customers = state.customers.filter(item => query && `${item.name} ${item.phone || ""}`.toLowerCase().includes(query)).slice(0, 5);
   const orders = state.orders.filter(item => query && `${item.id} ${item.type} ${customerName(item.customerId)}`.toLowerCase().includes(query)).slice(0, 5);
@@ -1492,6 +1523,7 @@ ROOT.addEventListener("click", event => {
   if (action === "open-menu") { setView("menu"); return; }
   if (action === "open-customers") { setView("customers"); return; }
   if (action === "open-ads-funnel") { setView("adsFunnel"); return; }
+  if (action === "copy-driver-login") { const url=location.origin+"/login?perfil=entregador"; if(navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(()=>notify("Link do entregador copiado.")).catch(()=>window.prompt("Copie o link do entregador:",url)); else window.prompt("Copie o link do entregador:",url); return; }
   if (action === "manage-drivers") { window.dispatchEvent(new Event("mineiro:manage-drivers")); return; }
   if (action === "assign-delivery") { const order = state.orders.find(item => item.id === target.dataset.orderId); if (order) openModal("driverAssignment", { order }); return; }
   if (action === "view-delivery-map") { const order = state.orders.find(item => item.id === target.dataset.orderId); if (order) openModal("deliveryMap", { order }); return; }
