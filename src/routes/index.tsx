@@ -53,9 +53,9 @@ function CrmPage() {
       if (cancelled) return;
       if (error) return setStatus("error");
       if (!member) return setStatus("denied");
-      setStatus("ready");
       try {
         await bootLegacyCrm();
+        if (!cancelled) setStatus("ready");
       } catch {
         if (!cancelled) setStatus("error");
       }

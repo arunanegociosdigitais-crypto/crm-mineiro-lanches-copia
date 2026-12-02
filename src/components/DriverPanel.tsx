@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 type Driver = {id:string;name:string;email?:string};
 type Order={id:string;number:string;status:string;createdAt:string;assignedAt:string;completedAt:string;date:string;customer:string;address:string;notes:string;items:{name:string;qty:number;note:string}[];total:number;fee:number;payments:{method:string;amount:number;change:number}[];received:boolean;method:string;settlement:boolean;confirmed:boolean};
 type Snapshot={name:string;orders:Order[];expenses:{id:string;description:string;amount:number;date:string}[];drivers:Driver[]};
-type Action=Parameters<typeof deliveryApi>[0]["data"];
+type Action=NonNullable<Parameters<typeof deliveryApi>[0]>["data"];
 const money=(n:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(n);
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const errorText=(e:unknown)=>e instanceof Error?e.message:"Não foi possível concluir.";

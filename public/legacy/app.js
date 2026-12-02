@@ -237,17 +237,21 @@ let consumerCloudWriteVersion = 0;
 let mineiroDriverRegistry = [];
 let mineiroDriverRegistryReady = false;
 let mineiroCloudSyncBusy = false;
+let mineiroCloudBaseState = null;
+const MINEIRO_CONFLICT_KEY=STORAGE_KEY+"-conflict-backup";
 function applyMineiroDriverAssignments() {
-  if (!mineiroDriverRegistryReady) return;
+  if (!mineiroDriverRegistryReady) return false;
+  let changed=false;
   const chosen = mineiroDriverRegistry.find(d => d.id === state.business?.defaultDriverId) || (mineiroDriverRegistry.length === 1 ? mineiroDriverRegistry[0] : null);
   for (const order of state.orders || []) {
     if (order.type !== "Delivery" || ["Concluído","Cancelado"].includes(order.status) || order.driverId) continue;
     const matched = order.driverName ? mineiroDriverRegistry.find(d => d.name === order.driverName) : chosen;
-    if (matched) { order.driverId=matched.id;order.driverName=matched.name;order.assignedAt=nowIso(); }
+    if (matched) { order.driverId=matched.id;order.driverName=matched.name;order.assignedAt=nowIso();changed=true; }
   }
+  return changed;
 }
 async function refreshMineiroSharedState() {
-  if (!consumerStateReady || consumerCloudStatus !== "saved" || consumerCloudSaveInFlight || mineiroCloudSyncBusy || ui.modal || ui.view === "pdv") return;
+  if (!consumerStateReady || consumerCloudStatus !== "saved" || consumerCloudSaveInFlight || mineiroCloudSyncBusy || ui.modal || ui.view === "pdv" || document.activeElement?.matches("input,textarea,select,[contenteditable]")) return;
   const version=consumerCloudWriteVersion;
   mineiroCloudSyncBusy=true;
   try {
@@ -255,7 +259,7 @@ async function refreshMineiroSharedState() {
     if(!response.ok)return;
     const remote=await response.json();
     if(!remote.state || Number(remote.revision)<=consumerCloudRevision || version!==consumerCloudWriteVersion || consumerCloudSaveInFlight || consumerCloudStatus!=="saved" || ui.modal || ui.view==="pdv")return;
-    state=remote.state; consumerCloudRevision=Number(remote.revision);
+    state=remote.state; mineiroCloudBaseState=JSON.parse(JSON.stringify(remote.state)); consumerCloudRevision=Number(remote.revision);
     localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); if(remote.savedAt)localStorage.setItem(CLOUD_UPDATED_KEY,remote.savedAt);
     render();
   }catch(_){}finally{mineiroCloudSyncBusy=false;}
@@ -263,7 +267,7 @@ async function refreshMineiroSharedState() {
 window.addEventListener("mineiro:driver-registry",event=>{
   mineiroDriverRegistry=Array.isArray(event.detail)?event.detail:[];
   mineiroDriverRegistryReady=true;
-  if(consumerStateReady)window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));
+  if(consumerStateReady){window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));if(consumerCloudStatus!=="conflict"&&applyMineiroDriverAssignments()){persist();if(!ui.modal&&ui.view!=="pdv")render();}}
 });
 window.addEventListener("mineiro:set-default-driver",event=>{
   if(!consumerStateReady)return;
@@ -320,6 +324,36 @@ function mergeCloudState(remoteState, localState) {
   return { state: merged, addedLocalRecords };
 }
 
+
+// Merge concurrent courier-only mutations without replacing unrelated admin data.
+function mergeMineiroConcurrentChanges(base,local,remote){
+  if(!base||!local||!remote||!Array.isArray(base.orders)||!Array.isArray(remote.orders)||!Array.isArray(local.orders))return null;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const fields=new Set(["driverId","driverName","assignedAt","handoffHistory","driverPaymentReceived","driverPaymentMethod","driverPaymentAt","driverSettlement","driverSettlementAt","driverSettlementConfirmed","driverSettlementConfirmedAt","status","completedAt","payments"]);
+  for(const key of new Set([...Object.keys(base),...Object.keys(remote)])){
+    if(key!=="orders"&&key!=="driverExpenses"&&!eq(base[key],remote[key]))return null;
+  }
+  if(base.orders.length!==remote.orders.length)return null;
+  const next=JSON.parse(JSON.stringify(local));
+  for(const order of remote.orders){
+    const old=base.orders.find(o=>o.id===order.id);
+    if(!old)return null;
+    if(eq(old,order))continue;
+    const target=next.orders.find(o=>o.id===order.id);
+    if(!target||String(local.editOrderId||"")===String(order.id))return null;
+    for(const key of new Set([...Object.keys(old),...Object.keys(order)])){
+      if(eq(old[key],order[key]))continue;
+      if(!fields.has(key)||(!eq(target[key],old[key])&&!eq(target[key],order[key])))return null;
+      if(key in order)target[key]=order[key];else delete target[key];
+    }
+  }
+  const before=base.driverExpenses||[],after=remote.driverExpenses||[],current=next.driverExpenses||[];
+  for(const old of before)if(!after.some(e=>e.id===old.id&&eq(e,old)))return null;
+  for(const e of after){const existing=current.find(x=>x.id===e.id);if(existing&&!eq(existing,e))return null;if(!existing)current.push(e);}
+  if(after.length||next.driverExpenses)next.driverExpenses=current;
+  return next;
+}
+
 function scheduleConsumerCloudSave() {
   clearTimeout(consumerCloudSaveTimer);
   consumerCloudSaveTimer = setTimeout(saveConsumerStateToCloud, 650);
@@ -340,11 +374,23 @@ async function saveConsumerStateToCloud() {
     });
     const result = await response.json();
     if (response.status === 409) {
+      const remoteResponse=await fetch("/api/state",{cache:"no-store"});
+      if(remoteResponse.ok){
+        const remote=await remoteResponse.json();
+        const merged=mergeMineiroConcurrentChanges(mineiroCloudBaseState,state,remote.state);
+        if(merged){
+          state=merged; mineiroCloudBaseState=JSON.parse(JSON.stringify(remote.state)); consumerCloudRevision=Number(remote.revision);
+          consumerCloudWriteVersion+=1;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+          updateConsumerCloudStatus("saving");return;
+        }
+      }
+      try{localStorage.setItem(MINEIRO_CONFLICT_KEY,JSON.stringify({state,at:nowIso()}));}catch(_){}
       updateConsumerCloudStatus("conflict");
       return;
     }
     if (!response.ok) throw new Error(result.error || "Falha no salvamento.");
     consumerCloudRevision = Number(result.revision) || consumerCloudRevision + 1;
+    mineiroCloudBaseState=JSON.parse(savedState);
     if (version === consumerCloudWriteVersion && result.savedAt) {
       try { localStorage.setItem(CLOUD_UPDATED_KEY, result.savedAt); } catch (_) {}
     }
@@ -368,13 +414,14 @@ async function initializeConsumerCloudState() {
     if (!response.ok) throw new Error("Dados compartilhados indisponíveis.");
     const remote = await response.json();
     consumerCloudRevision = Number(remote.revision) || 0;
+    mineiroCloudBaseState=remote.state?JSON.parse(JSON.stringify(remote.state)):null;
     if (remote.state) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.state));
       const remoteState = loadState();
       const remoteNeedsMigration = JSON.stringify(remoteState) !== JSON.stringify(remote.state);
       const localUpdatedAt = Date.parse(localStorage.getItem(CLOUD_UPDATED_KEY) || "") || 0;
       const remoteSavedAt = Date.parse(remote.savedAt || "") || 0;
-      if (localStateAtBoot && localUpdatedAt > remoteSavedAt) {
+      if (localStateAtBoot && localUpdatedAt > remoteSavedAt && !localStorage.getItem(MINEIRO_CONFLICT_KEY)) {
         state = localStateAtBoot;
         needsSave = true;
       } else {
@@ -394,6 +441,7 @@ async function initializeConsumerCloudState() {
     consumerCloudStatus = "offline";
   }
   consumerStateReady = true;
+  if(consumerCloudStatus!=="offline"&&applyMineiroDriverAssignments())needsSave=true;
   window.dispatchEvent(new CustomEvent("mineiro:default-driver",{detail:state.business?.defaultDriverId||""}));
   render();
   if (needsSave && consumerCloudStatus !== "offline") {
