@@ -273,3 +273,10 @@ html[data-theme="dark"] {
 .app-shell .dashboard-profile-heading img { width:min(100%,220px); height:48px; }
 .app-shell .mineiro-hero.has-attendant .mineiro-attendant { height:100%;width:47%;object-position:right bottom; }
 @media(max-width:760px){ .app-shell .mineiro-hero.has-attendant .mineiro-attendant {width:44%;} }
+
+/* Display the transparent PNG directly on its surrounding surface. */
+.app-shell .restaurant-logo,.app-shell .dashboard-profile-heading img { background:transparent; border:0; border-radius:0; box-shadow:none; padding:0; object-fit:contain; }
+.app-shell .restaurant-logo { filter:drop-shadow(0 2px 3px #210a1550); }
+.app-shell .dashboard-profile-heading img { filter:drop-shadow(0 1px 2px #43192480); }
+.app-shell .mineiro-brand-grid #mineiro-logo-file { min-width:0; }
+.app-shell .mineiro-brand-grid>div:first-child>img { background:transparent; border:0; border-radius:0; padding:0; height:76px; filter:drop-shadow(0 1px 2px #43192480); }
