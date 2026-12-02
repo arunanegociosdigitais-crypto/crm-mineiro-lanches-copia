@@ -1142,6 +1142,10 @@ function render() {
     return;
   }
   ui.topTab = activeTopTab(ui.view);
+  const brandLogo = businessBrandImage("logoPng");
+  if (brandLogo) {
+    try { if (localStorage.getItem("mineiro-brand-logo-v1") !== brandLogo) localStorage.setItem("mineiro-brand-logo-v1", brandLogo); } catch (_) {}
+  }
   document.documentElement.dataset.theme = ui.theme;
   ROOT.innerHTML = `<div class="app-shell" data-current-view="${safe(ui.view)}"><div class="app-frame">${renderSidebar()}<div class="workspace-column">${renderTopbar()}<main class="main-area">${renderMain()}</main></div></div>${renderModal()}<div class="toast-region" id="toast-region" aria-live="polite"></div></div>`;
   syncNavigation();

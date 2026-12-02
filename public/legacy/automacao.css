@@ -211,3 +211,7 @@ html[data-theme="dark"] .app-shell .top-search { background:#39171e;color:#f9e7e
 html[data-theme="dark"] .app-shell .card { border-color:#a7545b45; }
 @media(min-width:1021px) { .app-shell .crm-left-rail { border-radius:0 20px 20px 0; overflow:hidden; } .app-shell .sidebar .side-nav.active { margin-right:8px; } }
 @media(max-width:760px) { .app-shell .mineiro-hero { order:-1; min-height:155px; padding:18px; } .app-shell .mineiro-hero p { font-size:12px; } .app-shell .mineiro-hero.has-attendant .mineiro-hero-copy { max-width:60%; } .app-shell .mineiro-brand-grid { grid-template-columns:1fr; } }
+
+.app-shell .dashboard-profile-heading img { width:min(100%,200px); height:62px; border:0; border-radius:12px; }
+.app-shell:not(.sidebar-collapsed) .restaurant-logo { width:65px; height:42px; flex-shrink:0; }
+.app-shell .mineiro-brand-grid input[type=file] { height:auto; min-height:44px; padding:9px; }

@@ -68,3 +68,11 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
 .field:focus-within { border-color:#b93240;box-shadow:0 0 0 3px #f6d6d3; }
 .link-btn:hover { color:#a93240; }
 @media(max-width:760px) { .rail { color:#fff;background:#34141a; } .wordmark span { color:#f0cfd2; } }
+
+/* The wide silver Mineiro wordmark must not be cropped into a circle. */
+.logo-ring { width: min(210px, calc(100% - 28px)); height: 72px; border: 0; border-radius: 12px; padding: 8px; background:#34141a; }
+.logo-ring img { border-radius: 0; object-fit: contain; }
+.wordmark img { width: 100%; max-width: 180px; height: 48px; border-radius: 8px; object-fit: contain; background: #34141a; }
+.wordmark { flex-direction: column; align-items: flex-start; gap: 8px; }
+.head-profile img { width: 68px; height: 38px; border-radius: 8px; background:#34141a; border:0; }
+@media(max-width:760px) { .wordmark { flex-direction: row; align-items:center; } .wordmark img { width:104px; height:36px; } }

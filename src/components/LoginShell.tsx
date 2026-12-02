@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { loginIcons } from "@/lib/login-icons";
 
-const brand = "/assets/brand-login.webp";
+const defaultBrand = "/assets/brand-login.webp";
 
 export function Icon({ name }: { name: string }) {
   return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: loginIcons[name] ?? "" }} />;
@@ -9,6 +9,13 @@ export function Icon({ name }: { name: string }) {
 
 /** Layout of the original "Entrar no CRM" page, with the form panel supplied by the route. */
 export function LoginShell({ title, children }: { title: string; children: ReactNode }) {
+  const [brand, setBrand] = useState(defaultBrand);
+  useEffect(() => {
+    try {
+      const value = localStorage.getItem("mineiro-brand-logo-v1");
+      if (value && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value)) setBrand(value);
+    } catch { /* Keep the default brand when storage is unavailable. */ }
+  }, []);
   return (
     <>
       <aside className="rail" aria-label="Mineiro Lanches">
