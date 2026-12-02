@@ -235,7 +235,11 @@ html[data-theme="dark"] {
 .app-shell .sidebar .side-nav:hover:not(.active) { background:rgba(255,255,255,.055);color:#fff; }
 .app-shell .sidebar .side-nav.active,.app-shell .sidebar-module-button.active { background:linear-gradient(115deg,#d9b65e24,#d9b65e0c);color:#eed08b;border-color:#d9b65e45;box-shadow:inset 0 1px 0 #ffffff0b; border-radius:11px; margin-right:0; }
 .app-shell .sidebar .side-nav.active .crm-icon,.app-shell .sidebar-module-button.active .crm-icon { color:#eed08b; }
-.app-shell .sidebar .side-nav.active::before,.app-shell .sidebar .side-nav.active::after,.app-shell:not(.sidebar-collapsed) .side-nav.active::before,.app-shell:not(.sidebar-collapsed) .side-nav.active::after { content:none!important;display:none!important;box-shadow:none!important; }
+/* Keep ordinary rounded selection only in the collapsed rail and phone drawer. */
+@media(max-width:760px) {
+ .app-shell .sidebar .side-nav.active::before,.app-shell .sidebar .side-nav.active::after { content:none;display:none; }
+}
+.app-shell.sidebar-collapsed .sidebar .side-nav.active::before,.app-shell.sidebar-collapsed .sidebar .side-nav.active::after { content:none;display:none; }
 .app-shell .sidebar .side-nav:active,.app-shell .sidebar-module-button:active { transform:none; }
 .app-shell .sidebar .side-menu-search,.app-shell .sidebar-module-button:not(.active),.app-shell .automation-dock summary { background:#ffffff08;border-color:#ffffff13; }
 .app-shell .automation-dock summary { color:#e1c47c; }
@@ -317,3 +321,28 @@ html[data-theme="dark"] .app-shell .dashboard-stats .stat-card:nth-child(4) .sta
 
 /* Use the original desktop dashboard layout from the imported archive.
    Keep only the responsive menu correction and the existing glass/PNG styling. */
+
+/* Restore the original desktop side-selection cutout from crm-layout.css.
+   The selected item joins the workspace using its background, without a yellow block. */
+@media(min-width:761px) {
+ .app-shell:not(.sidebar-collapsed) .crm-left-rail>.sidebar { padding-right:0; }
+ .app-shell:not(.sidebar-collapsed) .sidebar .side-nav.active {
+   position:relative;z-index:2;width:100%;margin-right:0;
+   border-radius:26px 0 0 26px;background:var(--crm-paper);
+   border-color:transparent;color:var(--ink);box-shadow:none;
+ }
+ .app-shell:not(.sidebar-collapsed) .sidebar .side-nav.active .crm-icon { color:var(--ink); }
+ .app-shell:not(.sidebar-collapsed) .sidebar .side-nav.active::before,
+ .app-shell:not(.sidebar-collapsed) .sidebar .side-nav.active::after {
+   content:"";display:block;position:absolute;right:-1px;
+   width:12px;height:12px;pointer-events:none;background:transparent;
+ }
+ .app-shell:not(.sidebar-collapsed) .sidebar .side-nav.active::before {
+   bottom:100%;border-bottom-right-radius:12px;
+   box-shadow:4px 4px 0 3px var(--crm-paper);
+ }
+ .app-shell:not(.sidebar-collapsed) .sidebar .side-nav.active::after {
+   top:100%;border-top-right-radius:12px;
+   box-shadow:4px -4px 0 3px var(--crm-paper);
+ }
+}
