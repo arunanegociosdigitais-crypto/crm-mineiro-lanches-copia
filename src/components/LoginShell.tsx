@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { loginIcons } from "@/lib/login-icons";
 
-const defaultBrand = "/assets/mineiro-logo.png";
+const defaultBrand = "/assets/mineiro-logo.png?v=original-hd-20261202";
 
 export function Icon({ name }: { name: string }) {
   return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: loginIcons[name] ?? "" }} />;
@@ -81,5 +81,5 @@ export function LoginShell({ title, children }: { title: string; children: React
 
 export const loginHeadLinks = [
   { rel: "stylesheet", href: "/legacy/login.css" },
-  { rel: "stylesheet", href: "/legacy/login-extra.css?v=glass-champagne-20261201" },
+  { rel: "stylesheet", href: "/legacy/login-extra.css?v=yellow-glass-20261202" },
 ];

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "stylesheet", href: "/legacy/styles.css" },
       { rel: "stylesheet", href: "/legacy/crm-layout.css" },
-      { rel: "stylesheet", href: "/legacy/automacao.css?v=original-side-cutout-20261202" },
+      { rel: "stylesheet", href: "/legacy/automacao.css?v=yellow-glass-20261202" },
     ],
   }),
   component: CrmPage,
@@ -77,7 +77,7 @@ function CrmPage() {
       {status !== "ready" && (
         <div style={overlay}>
           <div style={{ maxWidth: 420 }}>
-            <img src="/assets/mineiro-logo.png" alt="Mineiro Lanches" width={240} height={48} style={{ maxWidth: "100%", objectFit: "contain" }} />
+            <img src="/assets/mineiro-logo.png?v=original-hd-20261202" alt="Mineiro Lanches" width={240} height={48} style={{ maxWidth: "100%", objectFit: "contain" }} />
             {status === "checking" && <p style={{ marginTop: 18 }}>Abrindo o CRM…</p>}
             {status === "denied" && (
               <>
@@ -112,7 +112,7 @@ const btn: CSSProperties = {
   padding: "10px 18px",
   border: 0,
   borderRadius: 10,
-  background: "#d9b65e",
+  background: "#ffca0b",
   color: "#17160f",
   fontWeight: 700,
   cursor: "pointer",
