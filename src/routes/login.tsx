@@ -36,12 +36,17 @@ function LoginPage() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const identifier = String(data.get("email") ?? "").trim().toLowerCase();
-    const email = identifier;
+    const isLegacyAdmin = identifier === "gislane@adm" || identifier === "gislane@adm.invalid";
+    const email = mode === "signin" && isLegacyAdmin ? "gislane@adm.invalid" : identifier;
     const password = String(data.get("password") ?? "");
     setBusy(true);
     setError("");
     setNotice("");
     try {
+      if (mode !== "signin" && isLegacyAdmin) {
+        setError("Este usuário administrativo é gerenciado pelo estabelecimento. Solicite a recuperação de acesso ao administrador.");
+        return;
+      }
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
