@@ -279,35 +279,14 @@ html[data-theme="dark"] .app-shell .dashboard-stats .stat-card:nth-child(4) .sta
 .app-shell .dashboard-profile-heading img { width:min(100%,220px);height:45px; }
 .app-shell .topbar-brand-logo { display:block;width:110px;height:24px;margin-top:3px; }
 .app-shell .menu-preview-aside .restaurant-logo { width:min(100%,220px);height:auto;aspect-ratio:5/1; }
-.app-shell .dashboard-side-attendant { display:block;margin:4px 12px 18px;padding:0;min-width:0;background:transparent;overflow:visible;border:0; }
-.app-shell .dashboard-side-attendant img { display:block;width:100%;height:auto;max-width:100%;max-height:320px;object-fit:contain;object-position:center;aspect-ratio:784/800;filter:none;opacity:1;mix-blend-mode:normal;background:transparent;border:0;border-radius:0; }
+.app-shell .dashboard-side-attendant { display:block;margin:4px 12px 14px;padding:0;min-width:0;background:transparent;overflow:visible;border:0; }
+.app-shell .dashboard-side-attendant img { display:block;width:100%;height:auto;max-width:100%;max-height:180px;object-fit:contain;object-position:center;aspect-ratio:784/800;filter:none;opacity:1;mix-blend-mode:normal;background:transparent;border:0;border-radius:0; }
 .app-shell .mineiro-brand-settings { padding:18px 0; }
 .app-shell .mineiro-brand-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
 .app-shell .mineiro-brand-grid>div { min-width:0;display:grid;gap:8px; }
 .app-shell .mineiro-brand-grid img,.app-shell .mineiro-image-placeholder { display:grid;place-items:center;width:100%;height:130px;object-fit:contain;background:transparent;border:0;padding:0; }
 .app-shell .mineiro-brand-grid>div:first-child>img { height:76px; }
 .app-shell .mineiro-brand-grid input { max-width:100%;min-width:0;height:auto;min-height:44px; }
-@media(min-width:761px) {
- .app-shell[data-current-view="home"] .content-stack { display:grid;grid-template-columns:minmax(218px,1fr) minmax(0,3.1fr);gap:var(--crm-gap);align-items:stretch; }
- .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
- .app-shell[data-current-view="home"] .dashboard-stats { grid-column:1/-1;grid-row:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--crm-gap); }
- .app-shell[data-current-view="home"] .dashboard-profile-card { grid-column:1;grid-row:2/span 2; }
- .app-shell[data-current-view="home"] .dashboard-activity-card { grid-column:2;grid-row:2; }
- .app-shell[data-current-view="home"] .dashboard-orders-card { grid-column:2;grid-row:3; }
- .app-shell[data-current-view="home"] .dashboard-tables-card,.app-shell[data-current-view="home"] .dashboard-orders-period { grid-column:1/-1; }
- .app-shell[data-current-view="home"] .main-area { container-type:inline-size; }
-}
-@container(max-width:870px) { .app-shell[data-current-view="home"] .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@container(max-width:620px) {
- .app-shell[data-current-view="home"] .content-stack { display:flex;flex-direction:column;gap:14px; }
- .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
- .app-shell[data-current-view="home"] .dashboard-stats { order:0; }
- .app-shell[data-current-view="home"] .dashboard-activity-card { order:1; }
- .app-shell[data-current-view="home"] .dashboard-profile-card { order:2; }
- .app-shell[data-current-view="home"] .dashboard-orders-card { order:3; }
- .app-shell[data-current-view="home"] .dashboard-tables-card { order:4; }
- .app-shell[data-current-view="home"] .dashboard-orders-period { order:5; }
-}
 @media(max-width:760px) {
  .app-shell .mineiro-brand-grid { grid-template-columns:1fr; }
  .app-shell .dashboard-side-attendant { max-width:220px;margin-inline:auto; }
@@ -335,3 +314,6 @@ html[data-theme="dark"] .app-shell .dashboard-stats .stat-card:nth-child(4) .sta
 @media(max-width:760px){.driver-access-grid{grid-template-columns:minmax(0,1fr)}.driver-access-card .card-body{padding:16px}.driver-access-actions .btn{flex:1 1 auto}.driver-admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .wa-inbox{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:14px;margin-top:12px}.wa-inbox-list{display:grid;align-content:start;gap:8px;max-height:650px;overflow:auto}.wa-inbox-entry{display:grid;text-align:left;gap:6px;padding:12px;border:1px solid #9994;border-radius:12px;background:transparent;color:inherit;cursor:pointer;overflow-wrap:anywhere}.wa-inbox-entry[aria-current=true]{border-color:#d9aa00;background:#e8c12a18}.wa-inbox-entry small{opacity:.8}.wa-inbox-detail{min-width:0;padding:14px;border:1px solid #9994;border-radius:14px;overflow-wrap:anywhere}.wa-inbox-note{padding:12px;background:#9991;border-radius:10px;white-space:pre-wrap}.wa-inbox-line{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:8px}.wa-inbox-line select{width:100%}@media(max-width:720px){.wa-inbox{grid-template-columns:1fr}.wa-inbox-list{max-height:260px}}
+
+/* Use the original desktop dashboard layout from the imported archive.
+   Keep only the responsive menu correction and the existing glass/PNG styling. */

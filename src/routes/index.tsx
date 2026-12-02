@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "stylesheet", href: "/legacy/styles.css" },
       { rel: "stylesheet", href: "/legacy/crm-layout.css" },
-      { rel: "stylesheet", href: "/legacy/automacao.css?v=wa-inbox-20261202" },
+      { rel: "stylesheet", href: "/legacy/automacao.css?v=original-source-layout-20261202" },
     ],
   }),
   component: CrmPage,
