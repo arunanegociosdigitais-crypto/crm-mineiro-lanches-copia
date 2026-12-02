@@ -86,3 +86,20 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
 .login-attendant { height:auto; min-height:0; padding:6px 8px 0; box-sizing:border-box; }
 .login-attendant img { display:block; width:100%; height:auto; max-width:100%; max-height:280px; object-fit:contain; object-position:center bottom; filter:none; }
 @media(max-width:760px) { .login-attendant { height:auto; } .login-attendant img { max-height:220px; } }
+
+/* Same yellow and glass palette as the authenticated CRM. */
+:root{--yellow:#ffd21a;--rail:#25241f;--canvas:#f5f3ed;--ink:#282216;--line:#dfd6c1;--muted:#686153}
+.rail{background:linear-gradient(165deg,#37352b,#23231f 62%,#292821)}
+.workspace{background:radial-gradient(ellipse at 95% 0%,#ffdc6c38,transparent 47%),radial-gradient(ellipse at 5% 85%,#e9dfc34d,transparent 50%),var(--canvas)}
+.rail-active,.form-content form>button{background:linear-gradient(135deg,#ffe77d,#ffd21a);color:#242014;border:1px solid #e3bc28}
+.panel,.module:nth-child(n){background:rgba(255,255,255,.86);color:var(--ink);border:1px solid #d8cfbc;box-shadow:0 10px 30px #3a2f1410,inset 0 1px #fff;backdrop-filter:blur(12px)}
+.module:nth-child(1){background:linear-gradient(145deg,#fff2ad,#ffd21a);border-color:#eac342;color:#2d2511}
+.module>.crm-icon{background:#ffd21a26;border:1px solid #d8b12c65;color:#423516}
+.module:nth-child(1)>.crm-icon{background:#ffffff65;border-color:#fff8}
+.wordmark img,.head-profile img,.logo-ring img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;object-fit:contain;filter:drop-shadow(0 1px 1px #423b3260)}
+.logo-ring{background:transparent;border:0;box-shadow:none}
+.login-attendant{height:auto;min-height:0;overflow:visible;background:radial-gradient(ellipse at 70% 30%,#fff8d6,transparent 67%),linear-gradient(145deg,#fff6d9,#ffe27a);border:1px solid #e9cc72}
+.login-attendant img{height:auto;object-fit:contain;filter:none}
+.field:focus-within{border-color:#b28c13;box-shadow:0 0 0 3px #ffd21a30}
+@media(min-width:1101px){.layout{grid-template-columns:minmax(225px,1fr) minmax(0,2.1fr)}.module{flex-direction:row;align-items:center}.module>span{text-align:right}.module>.crm-icon{flex:none}.form-panel{align-self:start}}
+@media(max-width:760px){.rail{height:auto;position:relative}.head-profile img{width:112px}}
