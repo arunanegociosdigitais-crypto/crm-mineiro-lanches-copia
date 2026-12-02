@@ -35,12 +35,18 @@ function LoginPage() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") ?? "").trim().toLowerCase();
+    const identifier = String(data.get("email") ?? "").trim().toLowerCase();
+    const isLegacyAdmin = identifier === "gislane@adm" || identifier === "gislane@adm.invalid";
+    const email = mode === "signin" && isLegacyAdmin ? "gislane@adm.invalid" : identifier;
     const password = String(data.get("password") ?? "");
     setBusy(true);
     setError("");
     setNotice("");
     try {
+      if (mode !== "signin" && isLegacyAdmin) {
+        setError("Este usuário administrativo é gerenciado pelo estabelecimento. Solicite a recuperação de acesso ao administrador.");
+        return;
+      }
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
@@ -87,15 +93,15 @@ function LoginPage() {
   return (
     <LoginShell title={titles[mode]}>
       <p>
-        {mode === "signin" && "Use o e-mail e a senha do estabelecimento."}
+        {mode === "signin" && "Use seu usuário ou e-mail e a senha do estabelecimento."}
         {mode === "signup" && "Use o e-mail autorizado do estabelecimento e escolha uma senha. Vamos confirmar o e-mail antes de liberar o acesso."}
         {mode === "forgot" && "Informe seu e-mail para receber um link e escolher uma nova senha."}
       </p>
       <form onSubmit={onSubmit} key={mode}>
-        <label htmlFor="login-user">E-mail</label>
+        <label htmlFor="login-user">{mode === "signin" ? "Usuário ou e-mail" : "E-mail"}</label>
         <div className="field">
           <Icon name="person" />
-          <input id="login-user" name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+          <input id="login-user" name="email" type={mode === "signin" ? "text" : "email"} autoComplete="username" autoCapitalize="none" spellCheck={false} required />
         </div>
         {mode !== "forgot" && (
           <>
