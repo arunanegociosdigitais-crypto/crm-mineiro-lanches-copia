@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { activateLegacyAdmin } from "@/lib/admin-invitation.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Icon, LoginShell, loginHeadLinks } from "@/components/LoginShell";
 
@@ -25,6 +26,39 @@ function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [invitation, setInvitation] = useState("");
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith("#ativar=")) return;
+    const token = hash.slice("#ativar=".length);
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    if (/^[A-Za-z0-9_-]{43}$/.test(token)) setInvitation(token);
+  }, []);
+
+  async function onActivate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const password = String(values.get("password") ?? "");
+    if (password.length < 8 || password !== String(values.get("repeat") ?? "")) {
+      setError("Use pelo menos 8 caracteres e confirme a mesma senha.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const result = await activateLegacyAdmin({ data: { token: invitation, password } });
+      if (!result.ok) { setError(result.message); return; }
+      setInvitation("");
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: "gislane@adm.invalid", password });
+      if (signInError) { setNotice("Acesso criado. Entre com gislane@adm e sua nova senha."); return; }
+      navigate({ to: "/" });
+    } catch {
+      setError("Não foi possível concluir a ativação. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const switchTo = (next: Mode) => {
     setMode(next);
@@ -89,6 +123,21 @@ function LoginPage() {
       setBusy(false);
     }
   }
+
+  if (invitation) return (
+    <LoginShell title="Ativar acesso administrativo">
+      <p>Usuário: <strong>gislane@adm</strong>. Defina sua senha para entrar no CRM. Este convite é temporário e exclusivo.</p>
+      <form onSubmit={onActivate}>
+        <label htmlFor="activation-password">Nova senha (mínimo de 8 caracteres)</label>
+        <div className="field"><Icon name="lock" /><input id="activation-password" name="password" type="password" minLength={8} maxLength={64} autoComplete="new-password" required /></div>
+        <label htmlFor="activation-repeat">Confirmar senha</label>
+        <div className="field"><Icon name="lock" /><input id="activation-repeat" name="repeat" type="password" minLength={8} maxLength={64} autoComplete="new-password" required /></div>
+        <button type="submit" disabled={busy}>{busy ? "Ativando..." : "Ativar e entrar"} <Icon name="arrow" /></button>
+        <div className="error" role="alert">{error}</div>
+      </form>
+      <div className="link-row"><button type="button" className="link-btn" disabled={busy} onClick={() => { setInvitation(""); setError(""); }}>Voltar ao login</button></div>
+    </LoginShell>
+  );
 
   return (
     <LoginShell title={titles[mode]}>
