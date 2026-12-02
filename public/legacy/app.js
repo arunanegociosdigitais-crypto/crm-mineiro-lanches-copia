@@ -563,7 +563,7 @@ const sideGroups = [
     ["settings", "Configurações", "settings"]
   ] },
   { module: "IA", label: "Relacionamento", items: [
-    ["adsFunnel", "Ads e Funil", "funnel"]
+    ["whatsappBusiness", "WhatsApp Business", "chat"], ["adsFunnel", "Ads e Funil", "funnel"]
   ] }
 ];
 function activeTopTab(view) {
@@ -574,11 +574,12 @@ function activeTopTab(view) {
   if (["reports", "orders", "bestsellers", "ranking", "queue", "scheduled"].includes(view)) return "Relatórios";
   if (view === "settings") return "Configurações";
   if (view === "adsFunnel") return "Ads e Funil";
+  if (view === "whatsappBusiness") return "WhatsApp Business";
   if (["museAdmin", "museAutomation"].includes(view)) return "Automação";
   return "Principal";
 }
 function renderTopbar() {
-  const labels = { home: "Visão geral", business: "Meu Negócio", pdv: "Caixa / PDV", tables: "Mesas / Comandas", delivery: "Delivery", queue: "Fila de Atendimento", scheduled: "Agendados", marketing: "Marketing", reports: "Relatórios", customers: "Clientes", products: "Produtos", inventory: "Estoque", finance: "Financeiro / Fiados", cashHistory: "Histórico do Caixa", orders: "Pedidos", bestsellers: "Mais vendidos", ranking: "Ranking", menu: "Cardápio Digital", settings: "Configurações", adsFunnel: "Ads e Funil", museAdmin: "Automação", museAutomation: "Automação" };
+  const labels = { home: "Visão geral", business: "Meu Negócio", pdv: "Caixa / PDV", tables: "Mesas / Comandas", delivery: "Delivery", queue: "Fila de Atendimento", scheduled: "Agendados", marketing: "Marketing", reports: "Relatórios", customers: "Clientes", products: "Produtos", inventory: "Estoque", finance: "Financeiro / Fiados", cashHistory: "Histórico do Caixa", orders: "Pedidos", bestsellers: "Mais vendidos", ranking: "Ranking", menu: "Cardápio Digital", settings: "Configurações", adsFunnel: "Ads e Funil", whatsappBusiness: "WhatsApp Business", museAdmin: "Automação", museAutomation: "Automação" };
   return `<header class="topbar"><button class="top-menu-toggle" type="button" data-action="toggle-sidebar" aria-controls="crm-navigation" aria-label="Menu de navegação">${icon("menu")}</button><div class="topbar-heading"><strong>${safe(labels[ui.view] || "CRM Hambúrgueria")}</strong><small><img class="topbar-brand-logo" src="${safe(businessBrandImage("logoPng"))}" alt="Mineiro Lanches"></small></div><button class="top-search" type="button" data-action="global-search" aria-label="Pesquisar no CRM Hambúrgueria">${icon("search")}<span>Pesquisar no CRM Hambúrgueria</span></button><div class="topbar-spacer"></div><button class="theme-toggle" type="button" data-action="theme" aria-label="Alternar modo de cor" title="Alternar modo de cor">${icon(ui.theme === "dark" ? "moon" : "sun")}<span>${ui.theme === "dark" ? "Modo escuro" : "Modo claro"}</span><i class="theme-switch ${ui.theme === "dark" ? "on" : ""}"></i></button><button class="top-icon" type="button" title="Ajuda" data-action="help">${icon("help")}</button><button class="top-icon" type="button" title="Notificações" data-action="notifications">${icon("bell")}</button><button class="user-button" type="button" data-action="user-menu"><span class="user-avatar">${safe((state.operator || "D").slice(0, 1).toUpperCase())}</span><span class="user-name">${safe(state.operator || "Débora")}</span></button></header>`;
 }
 function renderCashPriorityButton() {
@@ -1058,7 +1059,7 @@ function findOrCreateMuseCustomer(name, phone, address) {
 
 
 function renderMain() {
-  const renderers = { home: renderHome, business: renderBusinessDashboard, pdv: renderPdv, tables: renderTables, delivery: renderDelivery, queue: renderQueue, scheduled: renderScheduled, marketing: renderMarketing, reports: renderReports, customers: renderCustomers, products: renderProducts, inventory: renderInventory, finance: renderFinance, cashHistory: renderCashHistory, orders: renderOrders, bestsellers: renderBestsellers, ranking: renderRanking, menu: renderMenu, settings: renderSettings, adsFunnel: renderAdsFunnel, museAdmin: renderAutomationAdmin, museAutomation: renderAutomationWork };
+  const renderers = { home: renderHome, business: renderBusinessDashboard, pdv: renderPdv, tables: renderTables, delivery: renderDelivery, queue: renderQueue, scheduled: renderScheduled, marketing: renderMarketing, reports: renderReports, customers: renderCustomers, products: renderProducts, inventory: renderInventory, finance: renderFinance, cashHistory: renderCashHistory, orders: renderOrders, bestsellers: renderBestsellers, ranking: renderRanking, menu: renderMenu, settings: renderSettings, adsFunnel: renderAdsFunnel, whatsappBusiness: () => `<div class="automation-area automation-admin">${pageHead("WhatsApp Business", "Central de relacionamento e automações", "", "Relacionamento")}<div class="automation-content">${waRender()}</div></div>`, museAdmin: renderAutomationAdmin, museAutomation: renderAutomationWork };
   const view = renderers[ui.view] ? ui.view : "home";
   return renderers[view]();
 }
@@ -1134,7 +1135,7 @@ function renderCouponApplyModal() {
 }
 function renderGlobalSearch() {
   const query = (ui.filters.globalSearch || "").trim().toLowerCase();
-  const modules = [["home", "Painel principal"], ["pdv", "Caixa / novo pedido"], ["delivery", "Pedidos Delivery"], ["finance", "Financeiro e fiados"], ["customers", "Clientes"], ["products", "Produtos"], ["reports", "Relatórios"], ["scheduled", "Agendados"], ["museAdmin", "Automação · ADM e funil"], ["museAutomation", "Automação · IA e registros do Muse"]].filter(([, label]) => !query || label.toLowerCase().includes(query));
+  const modules = [["home", "Painel principal"], ["pdv", "Caixa / novo pedido"], ["delivery", "Pedidos Delivery"], ["finance", "Financeiro e fiados"], ["customers", "Clientes"], ["products", "Produtos"], ["reports", "Relatórios"], ["scheduled", "Agendados"], ["whatsappBusiness", "WhatsApp Business"], ["museAdmin", "Automação · ADM e funil"], ["museAutomation", "Automação · IA e registros do Muse"]].filter(([, label]) => !query || label.toLowerCase().includes(query));
   const products = state.products.filter(item => query && `${item.name} ${item.category}`.toLowerCase().includes(query)).slice(0, 5);
   const customers = state.customers.filter(item => query && `${item.name} ${item.phone || ""}`.toLowerCase().includes(query)).slice(0, 5);
   const orders = state.orders.filter(item => query && `${item.id} ${item.type} ${customerName(item.customerId)}`.toLowerCase().includes(query)).slice(0, 5);

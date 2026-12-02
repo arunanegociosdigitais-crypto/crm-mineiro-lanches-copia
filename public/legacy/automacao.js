@@ -508,7 +508,7 @@ function handleAutomationClick(target) {
   if(d.campaignDirection){moveCampaignStep(target);return true;}
   if(d.view==="museAdmin" || d.view==="museAutomation"){ui.automationOpen=false;if(d.view==="museAdmin")ui.museTab="Painel";setView(d.view);return true;}
   if(automationTabs.includes(d.autoEntry)){ui.automationOpen=false;ui.museTab=d.autoEntry;setView("museAdmin");return true;}
-  if(d.autoTab){ui.museTab=d.autoTab;render();return true;}
+  if(d.autoTab){ui.museTab=d.autoTab;if(ui.view==="whatsappBusiness"){setView("museAdmin");}else render();return true;}
   if(d.autoSegment || d.autoPublic){ui.museTab="Sua base";ui.autoSegment=d.autoSegment || d.autoPublic;ui.autoBaseFilter="";ui.autoContactFilter="Todos";ui.autoOrdersMin=0;ui.autoBasePage=0;render();return true;}
   if(d.autoStage){ui.autoStage=d.autoStage;render();return true;}
   if(d.autoPage!==undefined){ui.autoBasePage=Number(d.autoPage);render();return true;}
