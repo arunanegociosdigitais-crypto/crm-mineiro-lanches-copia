@@ -1,4 +1,4 @@
-const automationTabs = ["Painel", "Registro manual", "Lista de envios", "Fidelidade e brindes", "Ads diário", "Funil", "Sua base", "Oportunidades", "Campanhas", "Mensagens prontas", "Canais", "Resultado"];
+const automationTabs = ["WhatsApp Business", "Painel", "Registro manual", "Lista de envios", "Fidelidade e brindes", "Ads diário", "Funil", "Sua base", "Oportunidades", "Campanhas", "Mensagens prontas", "Canais", "Resultado"];
 const automationChannels = ["WhatsApp Web", "SMS", "E-mail", "RCS", "Push", "Instagram", "Telefone", "Presencial"];
 const automationSegments = ["Campeões", "Clientes fiéis", "Fiéis em potencial", "Novos", "Promissores", "Precisam de atenção", "Não posso perder", "Em risco", "Quase dormentes", "Hibernando", "Perdidos", "Sem pedidos"];
 const automationAudiences = {
@@ -325,7 +325,7 @@ function renderLoyaltyGifts() {
 
 function renderAutomationAdmin() {
   const tab=automationTabs.includes(ui.museTab)?ui.museTab:"Painel";
-  const routes={"Fidelidade e brindes":renderLoyaltyGifts,"Registro manual":()=>automationPanel("Registrar contato e preparar mensagem",captureFields("muse", true)),"Ads diário":renderDailyAds,"Lista de envios":renderMuseDispatchList,"Painel":()=>automationDashboard(automationCustomers()),"Funil":automationLeadRows,"Sua base":()=>automationBase(automationCustomers()),"Oportunidades":()=>automationOpportunities(automationCustomers()),"Campanhas":()=>automationCampaigns(automationCustomers()),"Mensagens prontas":automationMessagePage,"Canais":automationChannelsPage,"Resultado":automationResults};
+  const routes={"WhatsApp Business":waRender,"Fidelidade e brindes":renderLoyaltyGifts,"Registro manual":()=>automationPanel("Registrar contato e preparar mensagem",captureFields("muse", true)),"Ads diário":renderDailyAds,"Lista de envios":renderMuseDispatchList,"Painel":()=>automationDashboard(automationCustomers()),"Funil":automationLeadRows,"Sua base":()=>automationBase(automationCustomers()),"Oportunidades":()=>automationOpportunities(automationCustomers()),"Campanhas":()=>automationCampaigns(automationCustomers()),"Mensagens prontas":automationMessagePage,"Canais":automationChannelsPage,"Resultado":automationResults};
   const nav=`<nav class="automation-tabs" aria-label="Opções do ADM">${automationTabs.map(t=>`<button type="button" data-auto-tab="${safe(t)}" ${t===tab?'aria-current="page"':""}>${safe(t)}</button>`).join("")}</nav>`;
   return `<div class="automation-area automation-admin">${pageHead(tab==="Painel"?"Dashboard de relacionamento":tab,"",["Painel","Funil","Resultado"].includes(tab)?automationPeriodPicker():"","Automação / ADM")}${nav}<div class="automation-content">${routes[tab]()}</div></div>`;
 }
@@ -422,6 +422,7 @@ function saveAutomationWork(data, actor) {
   persist();render();notify(kind==="delivery"?`Pedido ${record.orderId} · ${record.status}.`:kind==="local"?"Anotação local salva.":"Atividade registrada no histórico do Muse.");
 }
 function handleAutomationSubmit(form,data) {
+  if(waSubmit(form)) return true;
   const type=form.dataset.form;
   if(!type.startsWith("auto-")) return false;
   if(type==="auto-work" || type==="auto-quick") {saveAutomationWork(data,type==="auto-work"?"muse":"equipe");return true;}
@@ -490,6 +491,7 @@ function moveCampaignStep(button) {
   fields(steps[next])[0]?.focus();
 }
 function handleAutomationClick(target) {
+  if(waClick(target)) return true;
   const d=target.dataset;
   if(d.sendStage){ui.museDispatchStage=d.sendStage;ui.museTab="Lista de envios";render();return true;}
   if (d.autoSaveAudience !== undefined) {
@@ -594,4 +596,87 @@ function handleAutomationChange(target) {
   }
   if(form.dataset.form==="auto-campaign")updateCampaignPreview(form);
   return true;
+}
+
+
+// WhatsApp Business: persisted planning only; no transport or credentials in the browser.
+function waDefaults(){
+ return [["new","Novos contatos"],["unanswered","Clientes sem resposta"],["abandoned","Pedidos abandonados"],["menu","Solicitaram cardápio"],["first","Primeira compra"],["repeat","Clientes recorrentes"],["vip","Clientes VIP"],["loyalty","Fidelidade · quatro compras"],["inactive","Clientes inativos"],["lost","Clientes perdidos"],["ads","Clientes de Ads"],["unhappy","Clientes insatisfeitos"],["birthday","Aniversariantes"]].map(([id,name])=>({id,name,enabled:false,minOrders:id==="loyalty"?4:id==="repeat"?2:id==="first"?1:0,minDays:id==="inactive"?15:id==="lost"?60:0}));
+}
+
+function waFunnels(){
+ const saved=Array.isArray(state.whatsappFunnels)?state.whatsappFunnels:[];
+ return [...waDefaults().map(f=>({...f,...saved.find(x=>x.id===f.id)})),...saved.filter(f=>!waDefaults().some(x=>x.id===f.id))];
+}
+
+function waStats(){
+ const map=new Map();
+ for(const o of state.orders||[]){if(o.status!=="Concluído"||!o.customerId)continue;const k=String(o.customerId);const prev=map.get(k)||{count:0,last:0};prev.count++;prev.last=Math.max(prev.last,Date.parse(o.completedAt||o.createdAt)||0);map.set(k,prev);}
+ return (state.customers||[]).map(c=>{const a=map.get(String(c.id))||{count:0,last:0};return {customer:c,count:a.count,days:a.last?Math.max(0,Math.floor((Date.now()-a.last)/86400000)):null};});
+}
+
+function waAudience(f){
+ const rows=waStats(); const valid=["first","repeat","loyalty","inactive","lost","ads","custom"];
+ if(!valid.includes(f.id)&&!f.id.startsWith("custom-"))return null;
+ const ads=new Set((state.adsLeads||[]).filter(l=>l.origin==="Ads"||l.source==="Ads").map(l=>String(l.customerId||"")).filter(Boolean));
+ return rows.filter(r=>r.count>=f.minOrders&&(!f.minDays||(r.days!==null&&r.days>=f.minDays))&&(f.id!=="first"||r.count===1)&&(f.id!=="ads"||ads.has(String(r.customer.id))));
+}
+
+function waRender(){
+ const tab=ui.waTab||"Visão geral", tabs=["Visão geral","Funis inteligentes","Campanhas","Editor visual","Conversas e envios","IA e controles"];
+ const nav=`<nav class="wa-nav">${tabs.map(t=>`<button type="button" data-wa-tab="${safe(t)}" aria-current="${t===tab?"page":"false"}">${safe(t)}</button>`).join("")}</nav>`;
+ const notice=`<div class="wa-status">${icon("lock")}<div><strong>Envios automáticos indisponíveis</strong><span>Integração WhatsApp Business do Lovable identificada no catálogo. A conexão do número, o receptor publicado e o serviço de execução ainda não foram validados. Nenhuma mensagem será disparada por este painel.</span></div></div>`;
+ const records=state.whatsappDrafts||[], funnels=waFunnels(), enabled=funnels.filter(f=>f.enabled).length;
+ let body="";
+ if(tab==="Visão geral"){
+  const purchases=waStats(), orders=(state.orders||[]).filter(o=>o.channel==="WhatsApp"&&o.status!=="Cancelado"&&inAutomationPeriod(o.createdAt,automationPeriod())), completed=orders.filter(o=>o.status==="Concluído");
+  body=automationMetrics([["Clientes cadastrados",purchases.length],["Fidelidade · 4+ compras",purchases.filter(r=>r.count>=4).length],["Funis configurados",enabled],["Campanhas em preparação",records.filter(r=>r.status!=="Encerrada").length]])+automationPanel("Pedidos com origem WhatsApp",automationPeriodPicker()+automationMetrics([["Pedidos registrados",orders.length],["Faturamento concluído",money(completed.reduce((s,o)=>s+orderTotal(o),0))],["Taxas de entrega separadas",money(completed.reduce((s,o)=>s+num(o.deliveryFee),0))]])+"<p>Indicadores calculados exclusivamente dos registros existentes. Conversões de mensagens e ROAS aguardam eventos verificados.</p>");
+ }
+ if(tab==="Funis inteligentes"){
+  const editing=funnels.find(f=>f.id===ui.waEditFunnel);
+  body=`<div class="wa-grid">${funnels.map(f=>{const audience=waAudience(f);return `<article class="wa-tile"><small>${f.enabled?"Configurado":"Desativado"}</small><h3>${safe(f.name)}</h3><strong>${audience===null?"—":audience.length}</strong><p>${audience===null?"Depende de dados de conversas ou critério específico":"Clientes correspondentes aos critérios cadastrados"}</p><button class="btn btn-small" data-wa-edit-funnel="${safe(f.id)}">Editar regras</button></article>`}).join("")}</div>`+automationPanel(editing?"Editar funil":"Criar funil personalizado",`<form data-form="auto-wa-funnel" class="automation-form"><input type="hidden" name="id" value="${safe(editing?.id||"")}"><label>Nome<input class="field" name="name" required maxlength="100" value="${safe(editing?.name||"")}"></label><div class="form-row"><label>Mínimo de compras<input class="field" type="number" min="${editing?.id==="loyalty"?4:0}" name="minOrders" value="${editing?.minOrders||0}" required></label><label>Dias sem comprar<input class="field" type="number" min="0" name="minDays" value="${editing?.minDays||0}" required></label></div><label><input type="checkbox" name="enabled" ${editing?.enabled?"checked":""}> Habilitar regra de segmentação (não habilita envio)</label><button class="btn btn-primary" type="submit">Salvar funil</button>${editing?'<button type="button" class="btn" data-wa-edit-funnel="">Novo funil</button>':""}</form>`);
+ }
+ if(tab==="Campanhas"){
+  const edit=records.find(r=>r.id===ui.waEditDraft)||{};
+  const f=(key,label,min=1,step=1)=>`<label>${safe(label)}<input class="field" name="${key}" type="number" min="${min}" step="${step}" required value="${safe(edit[key]??"")}"></label>`;
+  body=automationPanel("Planejamento de campanhas",`<form class="automation-form" data-form="auto-wa-draft"><input type="hidden" name="id" value="${safe(edit.id||"")}"><label>Nome<input name="name" class="field" required maxlength="120" value="${safe(edit.name||"")}"></label><label>Funil<select class="select" name="funnelId" required><option value="">Escolher</option>${funnels.map(x=>`<option value="${safe(x.id)}" ${edit.funnelId===x.id?"selected":""}>${safe(x.name)}</option>`).join("")}</select></label><label>Público-alvo / critérios adicionais<textarea class="field" name="audience" rows="2">${safe(edit.audience||"")}</textarea></label><div class="wa-grid">${f("maxContacts","Máximo de clientes")}${f("perMinute","Mensagens/minuto")}${f("perHour","Mensagens/hora")}${f("perDay","Mensagens/dia")}${f("maxMessages","Limite total")}${f("maxPerContact","Limite por cliente")}${f("intervalSeconds","Intervalo entre envios (s)")}${f("contactCooldownSeconds","Intervalo entre campanhas (s)")}${f("budget","Orçamento máximo (R$)",0,.01)}${f("priority","Prioridade",1)}</div><div class="form-row"><label>Início<input type="date" name="start" class="field" required value="${safe(edit.start||"")}"></label><label>Fim<input type="date" name="end" class="field" required value="${safe(edit.end||"")}"></label><label>Das<input type="time" name="from" class="field" required value="${safe(edit.from||"")}"></label><label>Até<input type="time" name="to" class="field" required value="${safe(edit.to||"")}"></label></div><div class="automation-checks">${["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=>`<label><input type="checkbox" name="days" value="${d}" ${(edit.days||[]).includes(d)?"checked":""}>${d}</label>`).join("")}</div><label>Excluir clientes (IDs, separados por vírgula)<input class="field" name="excluded" value="${safe(edit.excluded||"")}"></label><label>Execução<select class="select" name="recurrence">${automationOptions(["Única","Recorrente"],edit.recurrence)}</select></label><label>Aprovação<select class="select" name="approval">${automationOptions(["Manual","Automática previamente autorizada"],edit.approval)}</select></label><label>Mensagem para revisão<textarea class="field" name="message" required rows="4">${safe(edit.message||"")}</textarea></label><button class="btn btn-primary" type="submit">Salvar rascunho</button>${edit.id?'<button type="button" class="btn" data-wa-edit-draft="">Novo rascunho</button>':""}</form>`)+automationPanel("Campanhas configuradas",`<div class="automation-entries">${records.map(r=>`<article><div><strong>${safe(r.name)}</strong><small>${safe(r.status)} · ${safe(r.maxMessages)} mensagens planejadas</small><p>${safe(r.message)}</p></div><div class="wa-actions"><button class="btn btn-small" data-wa-edit-draft="${safe(r.id)}">Editar</button><button class="btn btn-small" data-wa-copy-draft="${safe(r.id)}">Duplicar</button><button class="btn btn-small" data-wa-close-draft="${safe(r.id)}" ${r.status==="Encerrada"?"disabled":""}>Encerrar</button></div></article>`).join("")||"<p>Nenhum rascunho registrado.</p>"}</div>`);
+ }
+ if(tab==="Editor visual"){
+  const steps=state.whatsappFlowSteps||[], kinds=["Gatilho","Condição E","Condição OU","Filtro","Ação","Espera","Mensagem","Análise por IA","Ramificação","Atualizar funil","Encerrar"];
+  const edit=steps.find(s=>s.id===ui.waEditStep)||{};
+  const links=(selected)=>`<option value="">Sem conexão</option>${steps.filter(s=>s.id!==edit.id).map(s=>`<option value="${safe(s.id)}" ${selected===s.id?"selected":""}>${safe(s.label)}</option>`).join("")}`;
+  body=automationPanel("Fluxo de automação · projeto",`<div class="wa-flow">${steps.map(s=>`<article class="wa-tile"><small>${safe(s.kind)}</small><h3>${safe(s.label)}</h3><p>${safe(s.config)}</p><small>Próximo: ${safe(steps.find(x=>x.id===s.next)?.label||"—")} · Alternativa: ${safe(steps.find(x=>x.id===s.other)?.label||"—")}</small><button class="btn btn-small" data-wa-edit-step="${safe(s.id)}">Editar bloco</button></article>`).join("")||"<p>Adicione o primeiro bloco para construir o fluxo.</p>"}</div><form class="automation-form" data-form="auto-wa-step"><input name="id" type="hidden" value="${safe(edit.id||"")}"><div class="form-row"><label>Tipo<select class="select" name="kind">${automationOptions(kinds,edit.kind)}</select></label><label>Nome<input class="field" name="label" required value="${safe(edit.label||"")}"></label></div><label>Regra ou ação<textarea class="field" name="config" rows="2">${safe(edit.config||"")}</textarea></label><div class="form-row"><label>Conexão principal<select name="next" class="select">${links(edit.next)}</select></label><label>Conexão alternativa<select name="other" class="select">${links(edit.other)}</select></label></div><button class="btn btn-primary" type="submit">Salvar bloco</button><button class="btn" type="button" data-wa-edit-step="">Novo bloco</button></form><p>O desenho é persistido no CRM; execução no servidor ainda não disponível.</p>`);
+ }
+ if(tab==="Conversas e envios")body=automationPanel("Central de conversas",`<p>Não há sincronização verificada de mensagens oficiais neste projeto. O histórico da extensão permanece disponível nos módulos existentes.</p><div class="wa-actions"><button class="btn" data-auto-tab="Registro manual">Histórico manual</button><button class="btn" data-auto-tab="Lista de envios">Lista existente</button></div>`)+automationPanel("Status de entrega","<p>Enviadas, entregues, lidas, respondidas e falhas: indisponíveis até receber eventos oficiais. Nenhum número fictício é exibido.</p>");
+ if(tab==="IA e controles")body=automationPanel("Provedores de inteligência artificial","<p>Gemini, OpenAI e DeepSeek: nenhuma credencial verificada para este módulo. O cadastro seguro depende de armazenamento de segredos no servidor. Não insira chaves em campos do CRM ou no GitHub.</p>")+automationPanel("Controle de execução","<p>Todos os disparos deste módulo permanecem bloqueados. O registro de pedidos existente não foi alterado.</p><a href=\"https://lovable.dev\" target=\"_blank\" rel=\"noopener noreferrer\">Abrir Lovable para conferir a conexão</a>");
+ return `<section class="wa-center">${notice}${nav}${body}</section>`;
+}
+
+function waSubmit(form){
+ const type=form.dataset.form;if(!["auto-wa-funnel","auto-wa-draft","auto-wa-step"].includes(type))return false;
+ const fd=new FormData(form), val=k=>String(fd.get(k)||"").trim(), int=k=>Number(val(k));
+ if(type==="auto-wa-funnel"){
+  const id=val("id")||"custom-"+makeId(), name=val("name"), minOrders=int("minOrders"),minDays=int("minDays");
+  if(!name||!Number.isSafeInteger(minOrders)||minOrders<(id==="loyalty"?4:0)||!Number.isSafeInteger(minDays)||minDays<0){notify("Confira as regras.","error");return true;}
+  const rows=state.whatsappFunnels||=[];const row={id,name,minOrders,minDays,enabled:fd.has("enabled")},i=rows.findIndex(x=>x.id===id);if(i<0)rows.push(row);else rows[i]=row;ui.waEditFunnel="";
+ }
+ if(type==="auto-wa-draft"){
+  const id=val("id")||makeId(), days=fd.getAll("days"), fields=["maxContacts","perMinute","perHour","perDay","maxMessages","maxPerContact","intervalSeconds","contactCooldownSeconds","priority"], limits=Object.fromEntries(fields.map(k=>[k,int(k)])),budget=int("budget");
+  if(!val("name")||!val("message")||!waFunnels().some(f=>f.id===val("funnelId"))||!days.length||!val("start")||!val("end")||val("end")<val("start")||!val("from")||!val("to")||val("to")<=val("from")||fields.some(k=>!Number.isSafeInteger(limits[k])||limits[k]<1)||!Number.isFinite(budget)||budget<0){notify("Confira os limites, os dias e o período.","error");return true;}
+  const rows=state.whatsappDrafts||=[], i=rows.findIndex(x=>x.id===id);const row={id,...limits,budget,days,status:"Rascunho",authorized:false,updatedAt:nowIso()};for(const k of ["name","funnelId","audience","start","end","from","to","excluded","recurrence","approval","message"])row[k]=val(k);if(i<0)rows.unshift(row);else rows[i]=row;ui.waEditDraft="";
+ }
+ if(type==="auto-wa-step"){
+  const id=val("id")||makeId(),rows=state.whatsappFlowSteps||=[],row={id,kind:val("kind"),label:val("label"),config:val("config"),next:val("next"),other:val("other")};
+  if(!row.label||[row.next,row.other].some(k=>k&&(k===id||!rows.some(x=>x.id===k)))){notify("Confira os blocos conectados.","error");return true;}
+  const i=rows.findIndex(x=>x.id===id);if(i<0)rows.push(row);else rows[i]=row;ui.waEditStep="";
+ }
+ persist();render();notify("Configuração registrada. Confira o status de sincronização do CRM.");return true;
+}
+
+function waClick(target){
+ const d=target.dataset;
+ if(d.waTab!==undefined){ui.waTab=d.waTab;render();return true;}
+ for(const [key,field] of [["waEditFunnel","waEditFunnel"],["waEditDraft","waEditDraft"],["waEditStep","waEditStep"]]){if(d[key]!==undefined){ui[field]=d[key];render();return true;}}
+ if(d.waCopyDraft||d.waCloseDraft){const row=(state.whatsappDrafts||[]).find(x=>x.id===(d.waCopyDraft||d.waCloseDraft));if(row){if(d.waCopyDraft)state.whatsappDrafts.unshift({...row,id:makeId(),name:row.name+" · Cópia",status:"Rascunho",authorized:false});else{row.status="Encerrada";row.authorized=false;}persist();render();}return true;}
+ return false;
 }

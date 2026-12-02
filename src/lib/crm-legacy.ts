@@ -59,7 +59,7 @@ function installStateBridge() {
 function loadScript(name: string) {
   return new Promise<void>((resolve, reject) => {
     const el = document.createElement("script");
-    el.src = "/legacy/" + name + (name === "app.js" ? "?v=delivery-panel-sync-20261201" : "");
+    el.src = "/legacy/" + name + (name === "app.js" ? "?v=delivery-panel-sync-20261201" : name === "automacao.js" ? "?v=wa-planning-20261201" : "");
     el.async = false;
     el.onload = () => resolve();
     el.onerror = () => reject(new Error("Falha ao carregar " + name));

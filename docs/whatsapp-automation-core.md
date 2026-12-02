@@ -1,0 +1,9 @@
+# WhatsApp automation core — etapa 1 (não operacional)
+
+Auditoria: CRM legado usa public/legacy/app.js e automacao.js; estado compartilhado em crm_state, RPC save_crm_state com revisão otimista; extensão apenas lê conversa visível no WhatsApp Web. O conector WhatsApp Business aparece no catálogo Lovable mas não há conexão adicionada confirmada. AGENTS.md reserva schema e segredos ao ambiente Lovable. Não alteramos schema, produção, credenciais, UI ou dados.
+
+Esta etapa contém somente regras puras para avaliar elegibilidade de um disparo e validar um candidato a pedido com catálogo atual. Não importa nem executa o CRM e não envia mensagens. Os exemplos de teste são fixtures, não resultados comerciais. Execute `node --test tests/whatsapp-automation-core.node.mjs`.
+
+Antes de ligar: verificar conexão e método oficial de webhook, assinatura do evento, escopo de conta/número, segredo do servidor e consentimento. Implementar armazenamento isolado de mensagens, ledger de reservas idempotente e fila persistente; revalidar autorização/versionamento, limites oficiais, opt-out e parada de emergência na transação e imediatamente antes da chamada externa. Não repetir envio de resultado incerto sem conciliação. Aprovação e elegibilidade precisam vir do servidor, não do cliente. Validar confirmação de pedido em evento real e gravar pedido + número + ordem de serviço de modo atômico com revisão; tratar colisões com PDV; não marcar pagamento recebido. Adicionais não resolvidos vão à revisão. A aprovação de template e saúde de conexão não podem ser autodeclaradas. Limites horários usam America/Sao_Paulo e não permitem intervalo cruzando meia-noite nesta etapa.
+
+Pendentes: conectar WhatsApp, integração de gateway/IA e áudio, filas/worker, regras de funis, editor visual, campanhas, sequências, painel de entregadores, dashboard, autorização por papel e teste no Preview. Não fazer merge antes da validação.
