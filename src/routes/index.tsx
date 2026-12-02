@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "stylesheet", href: "/legacy/styles.css" },
       { rel: "stylesheet", href: "/legacy/crm-layout.css" },
-      { rel: "stylesheet", href: "/legacy/automacao.css?v=sidebar-20261201" },
+      { rel: "stylesheet", href: "/legacy/automacao.css?v=glass-champagne-20261201" },
     ],
   }),
   component: CrmPage,
@@ -105,7 +105,7 @@ const btn: CSSProperties = {
   padding: "10px 18px",
   border: 0,
   borderRadius: 10,
-  background: "#ffca0b",
+  background: "#d9b65e",
   color: "#17160f",
   fontWeight: 700,
   cursor: "pointer",

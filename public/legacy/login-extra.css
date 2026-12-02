@@ -103,3 +103,20 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
 .field:focus-within{border-color:#b28c13;box-shadow:0 0 0 3px #ffd21a30}
 @media(min-width:1101px){.layout{grid-template-columns:minmax(225px,1fr) minmax(0,2.1fr)}.module{flex-direction:row;align-items:center}.module>span{text-align:right}.module>.crm-icon{flex:none}.form-panel{align-self:start}}
 @media(max-width:760px){.rail{height:auto;position:relative}.head-profile img{width:112px}}
+
+/* Same refined glass palette; keep the login structure and original brand images. */
+:root { --yellow:#d9b65e;--rail:#202226;--canvas:#f1f2f4;--ink:#23262d;--line:#d9dde3;--muted:#616673; }
+.rail { background:linear-gradient(155deg,#292c32,#191b20 68%,#22242a); }
+.workspace { background:radial-gradient(ellipse at 85% 0%,#d8bf8b28,transparent 47%),radial-gradient(ellipse at 8% 75%,#c1cbd72b,transparent 55%),var(--canvas); }
+.rail-active { background:#d9b65e1d;color:#eed08b;border:1px solid #d9b65e45;border-radius:11px; }
+.rail-active::before,.rail-active::after { content:none!important;display:none!important; }
+.panel,.module:nth-child(n) { background:rgba(255,255,255,.74);color:var(--ink);border:1px solid #d9dde3;box-shadow:0 8px 26px #1d222c10,inset 0 1px 0 #fff;border-radius:18px;backdrop-filter:blur(12px); }
+.module:nth-child(1) { background:linear-gradient(135deg,#d9b65e24,transparent 80%),rgba(255,255,255,.74);border-color:#bf983f4d;color:var(--ink); }
+.module:nth-child(n)>.crm-icon,.form-icon,.channels .crm-icon { background:#d9b65e24;color:#826427;border-color:#bf983f40; }
+.module:nth-child(2)>.crm-icon { background:#7891ac1b;color:#4c6888;border-color:#7891ac35; }
+.module:nth-child(3)>.crm-icon { background:#5c9d8b19;color:#337764;border-color:#5c9d8b35; }
+.module:nth-child(4)>.crm-icon { background:#9386b11a;color:#6f5b96;border-color:#9386b135; }
+.form-content form>button { background:linear-gradient(135deg,#ecd397,#d9b65e);color:#252019;border:1px solid #c4a153;box-shadow:inset 0 1px 0 #fff5; }
+.form-content form>button:hover { background:linear-gradient(135deg,#f0dda8,#dfbf70); }
+.field:focus-within { border-color:#b39248;box-shadow:0 0 0 3px #d9b65e24; }
+.login-attendant { background:transparent;border:0;box-shadow:none; }
