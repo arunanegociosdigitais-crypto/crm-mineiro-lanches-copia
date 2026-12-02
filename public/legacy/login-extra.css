@@ -85,3 +85,15 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
 .module { border:1px solid #ffffff30; box-shadow:0 8px 20px #5e263026,inset 0 1px 0 #fff3; border-radius:20px; }
 .form-content form>button { background:linear-gradient(135deg,#c84655,#952637);box-shadow:0 6px 14px #85233730; border-radius:13px; }
 .field { background:#ffffff94; border-radius:12px; }
+
+/* Original business branding: landscape logo and transparent attendant. */
+.wordmark { flex-direction:column;align-items:flex-start;gap:10px;padding:8px 0; }
+.wordmark img { width:min(100%,200px);height:auto;aspect-ratio:5/1;padding:0;background:transparent;border-radius:0;object-fit:contain; }
+.head-profile { background:#3a1720;color:#fff;padding:7px 10px;border-radius:12px; }
+.head-profile img { width:108px;height:24px;padding:0;border:0;border-radius:0;background:transparent; }
+.head-profile span { display:none; }
+.logo-ring { width:calc(100% - 28px);max-width:240px;height:auto;min-height:60px;aspect-ratio:4/1;background:linear-gradient(135deg,#632a34,#32131a);border:1px solid #a55865;border-radius:14px;padding:12px; }
+.logo-ring img { border-radius:0;width:100%;height:auto;object-fit:contain; }
+.login-attendant { margin:16px 12px 0;display:grid;place-items:end center;height:clamp(156px,16vw,220px);overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 70% 30%,#ed9e9580,transparent 67%),linear-gradient(145deg,#bc4655,#51232c); }
+.login-attendant img { display:block;width:auto;max-width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 10px #35101877); }
+@media(max-width:760px) { .wordmark {flex-direction:row;align-items:center;} .wordmark img {width:112px;flex:0 0 112px;} .login-attendant {height:176px;} }

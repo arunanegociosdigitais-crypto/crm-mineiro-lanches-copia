@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { loginIcons } from "@/lib/login-icons";
 
-const defaultBrand = "/assets/brand-login.webp";
+const defaultBrand = "/assets/mineiro-logo.png";
 
 export function Icon({ name }: { name: string }) {
   return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: loginIcons[name] ?? "" }} />;
@@ -55,6 +55,7 @@ export function LoginShell({ title, children }: { title: string; children: React
             <div className="logo-ring"><img src={brand} alt="Logo do Mineiro Lanches" /></div>
             <h2>Mineiro Lanches</h2>
             <p>Hamburgueria</p>
+            <div className="login-attendant"><img src="/assets/mineiro-atendente.png" alt="Atendente Mineiro Lanches" width={304} height={320} /></div>
             <div className="channels">
               <span><Icon name="utensils" />Salão</span>
               <span><Icon name="register" />Balcão</span>

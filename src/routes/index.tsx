@@ -70,7 +70,7 @@ function CrmPage() {
       {status !== "ready" && (
         <div style={overlay}>
           <div style={{ maxWidth: 420 }}>
-            <img src="/assets/brand-login.webp" alt="" width={72} height={72} style={{ borderRadius: "50%", background: "#fff", padding: 4 }} />
+            <img src="/assets/mineiro-logo.png" alt="Mineiro Lanches" width={240} height={48} style={{ maxWidth: "100%", objectFit: "contain" }} />
             {status === "checking" && <p style={{ marginTop: 18 }}>Abrindo o CRM…</p>}
             {status === "denied" && (
               <>

@@ -264,3 +264,12 @@ html[data-theme="dark"] {
   .app-shell .dashboard-stats .stat-card { border-radius:16px; }
 }
 @media(prefers-reduced-motion:reduce) { .app-shell .btn { transition:none; } }
+
+/* Landscape logo, including the compact navigation state. */
+.app-shell .restaurant-logo,.app-shell .dashboard-profile-heading img { object-fit:contain; background:#34141a; padding:8px; border-radius:10px; }
+.app-shell:not(.sidebar-collapsed) .restaurant-switch { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.app-shell:not(.sidebar-collapsed) .restaurant-switch .restaurant-logo { grid-column:1/-1;width:100%;height:45px; }
+.app-shell .dashboard-profile-heading { flex-wrap:wrap; }
+.app-shell .dashboard-profile-heading img { width:min(100%,220px); height:48px; }
+.app-shell .mineiro-hero.has-attendant .mineiro-attendant { height:100%;width:47%;object-position:right bottom; }
+@media(max-width:760px){ .app-shell .mineiro-hero.has-attendant .mineiro-attendant {width:44%;} }
