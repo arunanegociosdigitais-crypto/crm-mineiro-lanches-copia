@@ -13,6 +13,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({action:z.literal("drivers")}),
   z.object({action:z.literal("create"),name:z.string().trim().min(2).max(80),email:z.string().trim().email().max(200),password:z.string().min(8).max(64)}),
   z.object({action:z.literal("snapshot")}),
+  z.object({action:z.literal("preview"),driverId:z.string().uuid().optional()}),
   z.object({action:z.literal("complete"),id:z.string().max(100)}),
   z.object({action:z.literal("payment"),id:z.string().max(100),received:z.boolean(),method:z.enum(["Dinheiro","Pix","Cartão"])}),
   z.object({action:z.literal("transfer"),id:z.string().max(100),driverId:z.string().uuid()}),
@@ -56,7 +57,8 @@ export const deliveryApi = createServerFn({method:"POST"})
       if(result.error || !result.data.user) throw new Error("Não foi possível criar a conta. Confira se o e-mail já existe e a senha é válida.");
       return {drivers:[...list,{id:result.data.user.id,name:data.name,email}]};
     }
-    if(data.action==="settle" ? !admin : !driver && data.action!=="snapshot") throw new Error("Operação não autorizada.");
+    if(data.action==="preview"){if(!admin)throw new Error("Prévia exclusiva do administrador.");}
+    else if(data.action==="settle" ? !admin : !driver && data.action!=="snapshot") throw new Error("Operação não autorizada.");
     if(data.action==="snapshot" && !driver) throw new Error("Acesso exclusivo do entregador.");
     const owns=(o:Entry)=>o.type==="Delivery" && str(o.driverId)===me.id;
     for(let attempt=0;attempt<4;attempt++){
@@ -66,13 +68,17 @@ export const deliveryApi = createServerFn({method:"POST"})
       const state=(row?.state ?? {}) as Entry;
       const orders=arr(state.orders);
       const expenses=arr(state.driverExpenses);
-      if(data.action==="snapshot"){
+      if(data.action==="snapshot"||data.action==="preview"){
+        const registry=await drivers();
+        const profile=data.action==="preview"?registry.find(d=>d.id===data.driverId):me;
+        const profileId=profile?.id;
+        const profileName=profile?.name||"Entregador";
         const customers=arr(state.customers);
-        const selected=orders.filter(o=>owns(o)&&o.status!=="Cancelado");
-        return {name:me.name,orders:selected.map(o=>{
+        const selected=orders.filter(o=>profileId&&o.type==="Delivery"&&str(o.driverId)===profileId&&o.status!=="Cancelado");
+        return {name:profileName,orders:selected.map(o=>{
           const c=customers.find(c=>c.id===o.customerId);
           return {id:str(o.id),number:str(o.displayNumber||o.id),status:str(o.status),createdAt:str(o.createdAt),assignedAt:str(o.assignedAt),completedAt:str(o.completedAt),date:day(o.completedAt||o.createdAt),customer:str(c?.name||"Cliente"),address:str(o.deliveryAddress||c?.address),notes:str(o.notes),items:arr(o.items).map(i=>({name:str(i.name),qty:amount(i.qty),note:str(i.note)})),total:Math.max(0,arr(o.items).reduce((s,i)=>s+amount(i.price)*amount(i.qty),0)-amount(o.discount)),fee:amount(o.deliveryFee),payments:arr(o.payments).map(p=>({method:str(p.method),amount:amount(p.amount),change:amount(p.change)})),received:o.driverPaymentReceived===true,method:str(o.driverPaymentMethod),settlement:o.driverSettlement===true,confirmed:o.driverSettlementConfirmed===true};
-        }),expenses:expenses.filter(e=>e.driverId===me.id).map(e=>({id:str(e.id),description:str(e.description),amount:amount(e.amount),date:day(e.createdAt)})),drivers:(await drivers()).filter(d=>d.id!==me.id).map(d=>({id:d.id,name:d.name}))};
+        }),expenses:expenses.filter(e=>profileId&&e.driverId===profileId).map(e=>({id:str(e.id),description:str(e.description),amount:amount(e.amount),date:day(e.createdAt)})),drivers:registry.filter(d=>d.id!==profileId).map(d=>({id:d.id,name:d.name}))};
       }
       if(!row) throw new Error("O CRM ainda não tem dados salvos.");
       const now=new Date().toISOString();

@@ -356,3 +356,12 @@ html[data-theme="dark"] .app-shell :is(.card,.pdv-panel,.finance-card,.integrati
 .app-shell .restaurant-logo,.app-shell .dashboard-profile-heading img,.app-shell .topbar-brand-logo {object-fit:contain;image-rendering:auto;filter:drop-shadow(0 1px 1px #12141a99);}
 .app-shell .dashboard-profile-heading img {max-width:100%;height:auto;max-height:52px;aspect-ratio:auto;}
 .app-shell .topbar-brand-logo {height:auto;max-height:30px;aspect-ratio:auto;}
+
+/* Internal phone preview: independent document, same driver component. */
+.app-shell[data-current-view="drivers"] .driver-preview-body{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,440px);gap:24px;align-items:start}
+.app-shell[data-current-view="drivers"] .driver-preview-controls{display:grid;gap:12px;padding:12px 0;min-width:0}
+.app-shell[data-current-view="drivers"] .driver-preview-controls h3,.app-shell[data-current-view="drivers"] .driver-preview-controls p{margin:0}
+.app-shell[data-current-view="drivers"] .driver-preview-controls p{color:var(--muted);line-height:1.5}
+.app-shell[data-current-view="drivers"] .driver-preview-phone{width:100%;max-width:402px;margin:auto;padding:8px;border-radius:30px;border:1px solid var(--line);background:#262328;box-shadow:0 12px 30px #27222820;overflow:hidden}
+.app-shell[data-current-view="drivers"] .driver-preview-frame{display:block;width:100%;height:700px;border:0;border-radius:23px;background:#fff}
+@media(max-width:760px){.app-shell[data-current-view="drivers"] .driver-preview-body{grid-template-columns:minmax(0,1fr);gap:12px}.app-shell[data-current-view="drivers"] .driver-preview-frame{height:min(700px,80dvh);min-height:480px}.app-shell[data-current-view="drivers"] .driver-preview-phone{padding:5px}}

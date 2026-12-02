@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "stylesheet", href: "/legacy/styles.css" },
       { rel: "stylesheet", href: "/legacy/crm-layout.css" },
-      { rel: "stylesheet", href: "/legacy/automacao.css?v=yellow-glass-20261202" },
+      { rel: "stylesheet", href: "/legacy/automacao.css?v=driver-preview-20261202" },
     ],
   }),
   component: CrmPage,
@@ -36,6 +36,7 @@ function CrmPage() {
   const [status, setStatus] = useState<Status>("checking");
   const [email, setEmail] = useState("");
   const [driver, setDriver] = useState(false);
+  const [preview,setPreview]=useState<{driverId?:string}|null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,6 +54,11 @@ function CrmPage() {
       if (cancelled) return;
       if (error) return setStatus("error");
       if (!member) return setStatus("denied");
+      const params=new URLSearchParams(window.location.search);
+      if(params.get("preview")==="entregador"){
+        const id=params.get("driver")||"";
+        setPreview({driverId:/^[0-9a-f-]{36}$/i.test(id)?id:undefined});setStatus("ready");return;
+      }
       try {
         await bootLegacyCrm();
         if (!cancelled) setStatus("ready");
@@ -70,6 +76,7 @@ function CrmPage() {
   }, [navigate]);
 
   if (driver) return <DriverPanel />;
+  if (preview && status==="ready") return <DriverPanel preview previewDriverId={preview.driverId} />;
   return (
     <>
       <main id="app" aria-live="polite" />
