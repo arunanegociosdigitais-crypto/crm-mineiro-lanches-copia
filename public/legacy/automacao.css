@@ -365,3 +365,17 @@ html[data-theme="dark"] .app-shell :is(.card,.pdv-panel,.finance-card,.integrati
 .app-shell[data-current-view="drivers"] .driver-preview-phone{width:100%;max-width:402px;margin:auto;padding:8px;border-radius:30px;border:1px solid var(--line);background:#262328;box-shadow:0 12px 30px #27222820;overflow:hidden}
 .app-shell[data-current-view="drivers"] .driver-preview-frame{display:block;width:100%;height:700px;border:0;border-radius:23px;background:#fff}
 @media(max-width:760px){.app-shell[data-current-view="drivers"] .driver-preview-body{grid-template-columns:minmax(0,1fr);gap:12px}.app-shell[data-current-view="drivers"] .driver-preview-frame{height:min(700px,80dvh);min-height:480px}.app-shell[data-current-view="drivers"] .driver-preview-phone{padding:5px}}
+
+/* Shared brand surfaces for every CRM view, without changing module geometry. */
+:root {--yellow:#ffca0b;--crm-yellow:#ffca0b;--accent:#ffca0b;--yellow-soft:#fff5c5;--ink:#20242b;--muted:#606773;--panel:#fff;--line:#d9dde4;}
+html[data-theme="dark"] {--yellow:#ffca0b;--crm-yellow:#ffca0b;--accent:#ffca0b;--yellow-soft:#ffca0b20;--ink:#f2f4f7;--muted:#b2b8c3;--panel:#252831;--line:#ffffff20;}
+.app-shell :is(.card,.pdv-panel,.finance-card,.integration-card,.settings-nav,.settings-content,.business-card,.wa-tile,.dashboard-mini-stat,.active-order) {background:var(--crm-glass);border-color:var(--crm-glass-line);box-shadow:var(--crm-shadow),inset 0 1px 0 var(--mineiro-highlight);}
+.app-shell :is(.btn-primary,.business-search-button,.category-chip.active,.product-add-mark,.wa-nav button[aria-current=page]) {background:#ffca0b;border-color:#e2b300;color:#201b09;}
+.app-shell :is(.top-tab.active,.filter-tab.active,.automation-tabs button.active,.settings-nav button.active,.wa-inbox-entry[aria-current=true]) {background:#ffca0b1c;border-color:#ffca0b85;color:var(--ink);}
+.app-shell .sidebar .side-nav.active .crm-icon {color:#bd9000;}
+html[data-theme="dark"] .app-shell .sidebar .side-nav.active .crm-icon {color:#ffca0b;}
+.app-shell .sidebar .restaurant-logo {display:block;width:100%;max-width:210px;height:auto;max-height:48px;filter:none;}
+.app-shell .dashboard-profile-heading img,.app-shell .menu-preview-aside .restaurant-logo,.app-shell .topbar-brand-logo,.app-shell .mineiro-brand-grid>div:first-child>img {filter:brightness(0) saturate(100%);background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain;}
+html[data-theme="dark"] .app-shell :is(.dashboard-profile-heading img,.menu-preview-aside .restaurant-logo,.topbar-brand-logo,.mineiro-brand-grid>div:first-child>img) {filter:none;}
+.app-shell .topbar-brand-logo {width:clamp(90px,11vw,145px);height:auto;max-height:30px;}
+@media(max-width:760px) {.app-shell .topbar-heading small {display:block;}.app-shell .topbar-brand-logo {display:block;width:90px;max-height:19px;}.app-shell .topbar-heading {min-width:0;}}

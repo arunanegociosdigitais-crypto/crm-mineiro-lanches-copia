@@ -81,5 +81,5 @@ export function LoginShell({ title, children }: { title: string; children: React
 
 export const loginHeadLinks = [
   { rel: "stylesheet", href: "/legacy/login.css" },
-  { rel: "stylesheet", href: "/legacy/login-extra.css?v=yellow-glass-20261202" },
+  { rel: "stylesheet", href: "/legacy/login-extra.css?v=yellow-brand-all-20261202" },
 ];

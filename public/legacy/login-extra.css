@@ -124,3 +124,9 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
 /* Keep the complete transparent brand artwork at its natural proportions. */
 .wordmark img,.head-profile img,.logo-ring img {image-rendering:auto;object-fit:contain;filter:drop-shadow(0 1px 1px #12141a99);}
 .logo-ring img {height:auto;aspect-ratio:auto;}
+
+/* The same transparent artwork, legible on light and dark surfaces. */
+.wordmark img {filter:none;max-width:100%;object-fit:contain;}
+.head-profile img,.logo-ring img {filter:brightness(0) saturate(100%);object-fit:contain;}
+.head-profile img {height:auto;max-height:36px;}
+.form-content form>button {background:#ffca0b;color:#201b09;border-color:#e2b300;}
