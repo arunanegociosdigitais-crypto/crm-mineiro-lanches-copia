@@ -262,3 +262,41 @@ html[data-theme="dark"] {
   .app-shell .card,.app-shell .pdv-panel { border-radius:15px; }
 }
 @media(prefers-reduced-motion:reduce) { .app-shell .btn { transition:none; } }
+
+/* Keep the full-color original attendant beside the heading, never behind it. */
+.app-shell[data-current-view="home"] .main-area { container-type:inline-size; }
+.app-shell[data-current-view="home"] .mineiro-hero.has-attendant {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center; padding:0; min-height:0; overflow:hidden;
+}
+.app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-hero-copy {
+  max-width:none; min-width:0; padding:clamp(16px,2.4vw,28px); align-self:center;
+}
+.app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant {
+  position:static; display:block; width:100%; height:clamp(190px,24vw,300px);
+  max-width:100%; min-width:0; padding:6px 8px 0 0; box-sizing:border-box;
+  align-self:end; object-fit:contain; object-position:center bottom; filter:none;
+}
+@container (min-width:640px) {
+  .app-shell[data-current-view="home"] .content-stack {
+    display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto auto; gap:14px; align-items:start;
+  }
+  .app-shell[data-current-view="home"] .mineiro-hero { grid-area:1/1; align-self:stretch; }
+  .app-shell[data-current-view="home"] .dashboard-stats { grid-area:1/2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-self:stretch; }
+  .app-shell[data-current-view="home"] .dashboard-stats .stat-card { min-height:100px; padding:10px; gap:6px; flex-direction:column; align-items:flex-start; }
+  .app-shell[data-current-view="home"] .dashboard-stats .stat-value { font-size:clamp(17px,1.5vw,24px); }
+  .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
+  .app-shell[data-current-view="home"] .dashboard-activity-card { grid-area:2/1; }
+  .app-shell[data-current-view="home"] .dashboard-profile-card { grid-column:2; grid-row:2 / span 2; }
+  .app-shell[data-current-view="home"] .dashboard-orders-card { grid-area:3/1; }
+  .app-shell[data-current-view="home"] .dashboard-tables-card { grid-column:1/-1;grid-row:4; }
+  .app-shell[data-current-view="home"] .dashboard-orders-period { grid-column:1/-1;grid-row:5; }
+}
+@container (max-width:639px) {
+  .app-shell[data-current-view="home"] .content-stack { display:flex;flex-direction:column; }
+  .app-shell[data-current-view="home"] .dashboard-overview-grid { display:contents; }
+  .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant { height:clamp(165px,46cqw,240px); padding-right:4px; }
+  .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-hero-copy { padding:14px; }
+  .app-shell[data-current-view="home"] .mineiro-hero h2 { font-size:clamp(18px,5cqw,25px); overflow-wrap:anywhere; }
+}

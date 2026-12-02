@@ -653,7 +653,7 @@ function renderBusinessDashboard() {
 }
 function businessBrandImage(key) {
   const value = state.business?.[key];
-  return typeof value === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value) ? value : (key === "attendantPng" ? "/assets/mineiro-atendente.png" : "/assets/mineiro-logo.png");
+  return typeof value === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value) ? value : (key === "attendantPng" ? "/assets/mineiro-atendente-original.png" : "/assets/mineiro-logo.png");
 }
 function renderBrandHero() {
   const attendant = businessBrandImage("attendantPng");
