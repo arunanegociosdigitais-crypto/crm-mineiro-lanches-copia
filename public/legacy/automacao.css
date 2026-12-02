@@ -120,3 +120,47 @@
   .rfv-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}
   .rfv-tile {min-height:66px}
 }
+
+/* Keep the automation dock in the navigation, not below the workspace. */
+.app-shell .crm-left-rail { background: var(--crm-rail); }
+.app-shell .automation-dock { background: var(--crm-rail); }
+.app-shell .top-search { min-width: 0; }
+.app-shell .top-search span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app-shell .user-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .user-button { min-width: 42px; max-width: 160px; }
+.app-shell .page-actions { min-width: 0; flex-wrap: wrap; }
+.app-shell .automation-metrics strong { overflow-wrap: anywhere; }
+.app-shell .automation-dock summary:focus-visible,
+.app-shell .automation-dock button:focus-visible { outline: 2px solid #ffca0b; outline-offset: -2px; }
+@media (max-width: 1020px) {
+  .app-shell .crm-left-rail { display: none; }
+  .app-shell.mobile-nav-open .crm-left-rail {
+    display: flex; flex-direction: column; order: 2; position: relative;
+    top: auto; width: 100%; height: auto; max-height: 65dvh;
+    overflow-y: auto; overscroll-behavior: contain; align-self: stretch;
+  }
+  .app-shell.mobile-nav-open .crm-left-rail > .sidebar {
+    position: static; top: auto; max-height: none; flex: 0 0 auto;
+    overflow: visible;
+  }
+  .app-shell .automation-dock { order: 0; flex: 0 0 auto; padding: 8px 14px 14px; }
+  .app-shell .automation-dock-areas { max-height: none; }
+  .app-shell .automation-dock summary { justify-content: flex-start; }
+  .app-shell .automation-dock summary i { margin-left: auto; }
+  .app-shell .sidebar .side-nav { min-width: 0; }
+  .app-shell .sidebar .side-menu-search { flex: 0 0 auto; }
+  .app-shell .user-button { max-width: 100%; }
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+  .app-shell[data-current-view="home"] .dashboard-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .app-shell .topbar .top-search { min-width: 0; }
+  .app-shell .topbar .top-search span { flex: 1; text-align: left; }
+  .app-shell .automation-two > *, .app-shell .automation-metrics > * { min-width: 0; }
+}
+@media (max-width: 360px) {
+  .app-shell .topbar { grid-template-columns: 40px minmax(0,1fr) repeat(3,40px); padding-inline: 6px; }
+  .app-shell .topbar :is(.top-menu-toggle,.top-icon,.theme-toggle,.user-button) { min-width: 40px; }
+  .app-shell .dashboard-stats .stat-card { padding: 10px; }
+}
