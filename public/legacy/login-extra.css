@@ -53,54 +53,31 @@ body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
   .channels { gap: 6px; }
 }
 
-/* Login — mesma identidade visual do painel. */
-:root { --rail:#34141a; --canvas:#f8f1f1; --yellow:#b93240; --line:#e9d8da; --ink:#391b22; }
-.rail { background:#34141a;color:#fff; }
-.rail-active { background:#a93240;color:#fff; }
-.module:nth-child(1) { background:linear-gradient(145deg,#d44d55,#a52c3b);color:#fff; }
-.module:nth-child(2) { background:linear-gradient(145deg,#592630,#35151d);color:#fff; }
-.module:nth-child(3) { background:linear-gradient(145deg,#f6d6d3,#e9afab);color:#481b23; }
-.module:nth-child(4) { background:linear-gradient(145deg,#873943,#51232c);color:#fff; }
-.module,.panel { border-radius:18px; }
-.form-icon,.channels .crm-icon { background:#f6d6d3;color:#922e3b; }
-.form-content form>button { background:#b93240;color:#fff; }
-.form-content form>button:hover { background:#962634; }
-.field:focus-within { border-color:#b93240;box-shadow:0 0 0 3px #f6d6d3; }
-.link-btn:hover { color:#a93240; }
-@media(max-width:760px) { .rail { color:#fff;background:#34141a; } .wordmark span { color:#f0cfd2; } }
 
-/* The wide silver Mineiro wordmark must not be cropped into a circle. */
-.logo-ring { width: min(210px, calc(100% - 28px)); height: 72px; border: 0; border-radius: 12px; padding: 8px; background:#34141a; }
-.logo-ring img { border-radius: 0; object-fit: contain; }
-.wordmark img { width: 100%; max-width: 180px; height: 48px; border-radius: 8px; object-fit: contain; background: #34141a; }
-.wordmark { flex-direction: column; align-items: flex-start; gap: 8px; }
-.head-profile img { width: 68px; height: 38px; border-radius: 8px; background:#34141a; border:0; }
-@media(max-width:760px) { .wordmark { flex-direction: row; align-items:center; } .wordmark img { width:104px; height:36px; } }
-
-/* Glass login surfaces, shared visual identity. */
-:root { --canvas:#f3e2e5; --rail:#36151c; --line:#bc929b40; }
-.workspace { background:radial-gradient(ellipse at 90% 5%,#bd52672a,transparent 54%),var(--canvas); }
-.rail { background:linear-gradient(160deg,#56242d,#301219); }
-.panel { background:rgba(255,255,255,.78); border:1px solid #fff9; box-shadow:0 12px 30px #6e263519,inset 0 1px 0 #fff; backdrop-filter:blur(12px); border-radius:22px; }
-.module { border:1px solid #ffffff30; box-shadow:0 8px 20px #5e263026,inset 0 1px 0 #fff3; border-radius:20px; }
-.form-content form>button { background:linear-gradient(135deg,#c84655,#952637);box-shadow:0 6px 14px #85233730; border-radius:13px; }
-.field { background:#ffffff94; border-radius:12px; }
-
-/* Original business branding: landscape logo and transparent attendant. */
+/* Original yellow identity with clean glass cards and uncropped transparent PNGs. */
+:root { --rail:#181916;--canvas:#f4f4f1;--yellow:#ffca0b;--line:#deded4;--ink:#191915; }
+.rail { background:linear-gradient(155deg,#282923,#151512);color:white; }
+.rail-active { background:linear-gradient(135deg,#ffe05a,#ffca0b);color:#191915; }
+.workspace { background:radial-gradient(ellipse at 90% 0%,#ffe47b3d,transparent 54%),var(--canvas); }
+.panel { background:rgba(255,255,255,.83);border:1px solid #fff;box-shadow:0 10px 25px #2623180d,inset 0 1px 0 #fff;backdrop-filter:blur(10px);border-radius:20px; }
+.module { border-radius:17px;border:1px solid #ffffff45;box-shadow:0 6px 18px #29271912; }
+.module:nth-child(1) { background:linear-gradient(135deg,#ffe264,#ffca0b);color:#191915; }
+.module:nth-child(2) { background:linear-gradient(135deg,#393a32,#252622);color:#fff; }
+.module:nth-child(3) { background:linear-gradient(135deg,#fff2b2,#ffe481);color:#191915; }
+.module:nth-child(4) { background:linear-gradient(135deg,#4c4d40,#2d2e27);color:#fff; }
+.form-icon,.channels .crm-icon { background:#fff3b9;color:#54430c; }
+.form-content form>button { background:linear-gradient(135deg,#ffe05a,#ffca0b);color:#191915;box-shadow:0 5px 12px #d7ac1025; }
+.form-content form>button:hover { background:#f1bd00; }
+.field { background:#ffffffa0; }
+.field:focus-within { border-color:#a77f00;box-shadow:0 0 0 3px #fff0b4; }
 .wordmark { flex-direction:column;align-items:flex-start;gap:10px;padding:8px 0; }
-.wordmark img { width:min(100%,200px);height:auto;aspect-ratio:5/1;padding:0;background:transparent;border-radius:0;object-fit:contain; }
-.head-profile { background:#3a1720;color:#fff;padding:7px 10px;border-radius:12px; }
-.head-profile img { width:108px;height:24px;padding:0;border:0;border-radius:0;background:transparent; }
+.wordmark img,.head-profile img,.logo-ring img { background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;object-fit:contain; }
+.wordmark img { width:min(100%,200px);height:auto;aspect-ratio:5/1; }
+.head-profile { background:transparent;padding:0; }
+.head-profile img { width:clamp(120px,13vw,190px);height:38px;filter:drop-shadow(0 1px 2px #0008); }
 .head-profile span { display:none; }
-.logo-ring { width:calc(100% - 28px);max-width:240px;height:auto;min-height:60px;aspect-ratio:4/1;background:linear-gradient(135deg,#632a34,#32131a);border:1px solid #a55865;border-radius:14px;padding:12px; }
-.logo-ring img { border-radius:0;width:100%;height:auto;object-fit:contain; }
-.login-attendant { margin:16px 12px 0;display:grid;place-items:end center;height:clamp(156px,16vw,220px);overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 70% 30%,#ed9e9580,transparent 67%),linear-gradient(145deg,#bc4655,#51232c); }
-.login-attendant img { display:block;width:auto;max-width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 10px #35101877); }
-@media(max-width:760px) { .wordmark {flex-direction:row;align-items:center;} .wordmark img {width:112px;flex:0 0 112px;} .login-attendant {height:176px;} }
-
-/* Transparent landscape PNG: no circular frame or colored plaque. */
-.wordmark img,.head-profile img,.logo-ring img { background:transparent; border:0; border-radius:0; padding:0; box-shadow:none; object-fit:contain; }
-.head-profile { background:transparent; border:0; padding:0; box-shadow:none; }
-.head-profile img { width:clamp(120px,13vw,190px); height:38px; filter:drop-shadow(0 1px 2px #43192480); }
-.logo-ring { width:calc(100% - 28px); max-width:240px; height:auto; min-height:0; aspect-ratio:auto; background:transparent; border:0; border-radius:0; box-shadow:none; padding:0; overflow:visible; }
-.logo-ring img { display:block; width:100%; height:auto; filter:drop-shadow(0 1px 2px #43192480); }
+.logo-ring { width:calc(100% - 28px);max-width:240px;height:auto;min-height:0;aspect-ratio:auto;background:transparent;border:0;border-radius:0;padding:0;overflow:visible; }
+.logo-ring img { display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px #0008); }
+.login-attendant { margin:16px 12px 0;display:grid;place-items:end center;height:clamp(156px,16vw,220px);overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 70% 30%,#fff4b0,transparent 67%),linear-gradient(145deg,#ffe167,#ffca0b); }
+.login-attendant img { display:block;width:auto;max-width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 10px #62500a55); }
+@media(max-width:760px) { .rail { color:#fff; } .wordmark span { color:#d4d2c5; } .wordmark {flex-direction:row;align-items:center;} .wordmark img {width:112px;flex:0 0 112px;} .login-attendant {height:176px;} }
