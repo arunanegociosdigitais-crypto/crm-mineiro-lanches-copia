@@ -300,3 +300,53 @@ html[data-theme="dark"] {
   .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-hero-copy { padding:14px; }
   .app-shell[data-current-view="home"] .mineiro-hero h2 { font-size:clamp(18px,5cqw,25px); overflow-wrap:anywhere; }
 }
+
+/* Unified Mineiro glass palette; preserve the original CRM modules and full-color attendant. */
+:root{--crm-yellow:#ffd21a;--yellow:#ffd21a;--accent:#ffd21a;--crm-paper:#f5f3ed;--crm-rail:#25241f;--crm-glass:rgba(255,255,255,.86);--crm-glass-line:#d8cfbc;--crm-shadow:0 10px 30px #3a2f1410;--mineiro-highlight:#ffffffd9;--mineiro-bg:radial-gradient(ellipse at 95% 0%,#ffdc6c38,transparent 47%),radial-gradient(ellipse at 5% 85%,#e9dfc34d,transparent 50%),#f5f3ed}
+html[data-theme="dark"]{--crm-yellow:#ffd21a;--yellow:#ffd21a;--accent:#ffd21a;--crm-paper:#1b1b18;--crm-glass:rgba(43,43,37,.94);--crm-glass-line:#49463b;--crm-shadow:0 10px 28px #0003;--mineiro-highlight:#ffffff12;--mineiro-bg:radial-gradient(ellipse at 95% 0%,#ffd21a15,transparent 45%),#1b1b18}
+.app-shell .app-frame{background:var(--mineiro-bg);gap:0}
+.app-shell .workspace-column,.app-shell .main-area{background:transparent}
+.app-shell .topbar{background:var(--crm-glass);border-bottom:1px solid var(--crm-glass-line);backdrop-filter:blur(14px)}
+.app-shell .crm-left-rail{background:linear-gradient(165deg,#37352b,#23231f 62%,#292821);border-radius:0;box-shadow:inset -1px 0 #ffffff12}
+.app-shell .sidebar .side-nav{color:#e9e6dc}
+.app-shell .sidebar .side-nav.active,.app-shell .sidebar-module-button.active{background:linear-gradient(135deg,#ffe77d,#ffd21a);color:#242014;border-color:transparent;box-shadow:inset 0 1px #fff8,0 5px 12px #1112}
+.app-shell .sidebar .side-nav.active .crm-icon{color:#242014}
+.app-shell .sidebar .side-menu-search,.app-shell .sidebar-module-button:not(.active),.app-shell .automation-dock summary{background:#ffffff0c;border:1px solid #ffffff17}
+.app-shell :is(.card,.pdv-panel,.finance-card,.integration-card,.settings-nav,.settings-content){background:var(--crm-glass);color:var(--ink);border:1px solid var(--crm-glass-line);border-radius:18px;box-shadow:var(--crm-shadow),inset 0 1px var(--mineiro-highlight)}
+.app-shell .card-head{border-color:var(--crm-glass-line)}
+.app-shell :is(.top-search,.theme-toggle,.top-icon){background:var(--crm-glass);border-color:var(--crm-glass-line);color:var(--ink)}
+.app-shell :is(.btn-primary,.business-search-button,.category-chip.active,.product-add-mark){background:linear-gradient(135deg,#ffe67b,#ffd21a);border-color:#dfb619;color:#242014;box-shadow:inset 0 1px #fff8}
+.app-shell .btn-primary:hover{background:#f2c619}
+.app-shell .dashboard-stats .stat-card:nth-child(n){background:var(--crm-glass);color:var(--ink);border:1px solid var(--crm-glass-line);border-radius:18px;box-shadow:var(--crm-shadow),inset 0 1px var(--mineiro-highlight)}
+.app-shell .dashboard-stats .stat-card:nth-child(1){background:linear-gradient(145deg,#fff2ad,#ffd21a);color:#2d2511;border-color:#eac342}
+.app-shell .dashboard-stats .stat-card:nth-child(n) .stat-value{color:inherit}
+.app-shell .dashboard-stats .stat-card:nth-child(n) .stat-symbol{background:#ffd21a29;border:1px solid #d8b12c65;color:var(--ink)}
+.app-shell .dashboard-stats .stat-card:nth-child(1) .stat-symbol{background:#ffffff65;border-color:#fff8;color:#34290c}
+.app-shell .dashboard-stats .stat-foot{opacity:1;color:var(--muted)}
+.app-shell .dashboard-stats .stat-card:nth-child(1) .stat-foot{color:#574516}
+.app-shell :is(.restaurant-logo,.dashboard-profile-heading img,.topbar-brand-logo,.mineiro-brand-grid img){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;object-fit:contain}
+.app-shell .restaurant-logo{filter:drop-shadow(0 1px 2px #0004)}
+.app-shell .dashboard-profile-heading img,.app-shell .topbar-brand-logo{filter:drop-shadow(0 1px 1px #423b3260)}
+.app-shell .menu-preview-aside .restaurant-logo{width:min(100%,220px);height:auto;aspect-ratio:5/1}
+.app-shell .mineiro-hero{background:radial-gradient(ellipse at 86% 42%,#fff8d69c,transparent 54%),linear-gradient(125deg,#fff6d9,#ffe27a);color:#282216;border:1px solid #e9cc72;border-radius:22px}
+.app-shell .mineiro-hero h2{color:#282216;letter-spacing:-.04em}
+.app-shell .mineiro-hero p{color:#50452c;max-width:38ch}
+.app-shell .mineiro-hero .btn{background:#ffd21a;color:#242014;border:1px solid #e6bb24;border-radius:12px}
+.app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant{filter:none;object-fit:contain}
+@container (min-width:640px){
+ .app-shell[data-current-view="home"] .content-stack{grid-template-columns:minmax(210px,1fr) minmax(0,2.7fr);grid-template-rows:auto;gap:16px}
+ .app-shell[data-current-view="home"] .mineiro-hero{grid-area:1/1/2/3}
+ .app-shell[data-current-view="home"] .mineiro-hero.has-attendant{grid-template-columns:minmax(0,1fr) minmax(155px,36%)}
+ .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant{height:clamp(190px,22cqw,280px);max-width:340px;justify-self:end}
+ .app-shell[data-current-view="home"] .dashboard-stats{grid-area:2/1/3/3;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .app-shell[data-current-view="home"] .dashboard-profile-card{grid-area:3/1/5/2}
+ .app-shell[data-current-view="home"] .dashboard-activity-card{grid-area:3/2}
+ .app-shell[data-current-view="home"] .dashboard-orders-card{grid-area:4/2}
+ .app-shell[data-current-view="home"] .dashboard-tables-card{grid-area:5/1/6/3}
+ .app-shell[data-current-view="home"] .dashboard-orders-period{grid-area:6/1/7/3}
+}
+@container (min-width:640px) and (max-width:850px){.app-shell[data-current-view="home"] .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:639px){
+ .app-shell[data-current-view="home"] .mineiro-hero.has-attendant{grid-template-columns:minmax(0,1fr) minmax(96px,42%)}
+ .app-shell[data-current-view="home"] .mineiro-hero.has-attendant .mineiro-attendant{height:clamp(125px,42cqw,220px)}
+}
