@@ -2,3 +2,53 @@
 .link-btn { display:inline; min-height:0; margin:0; padding:0; background:none; color:var(--ink); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .link-btn:hover { background:none; color:#8e6d00; }
 .notice { color:#2f6b2b; font-size:14px; line-height:1.45; }.notice:empty { display:none; }
+
+/* Login layout: keep the existing branding, with contained logos and stable grids. */
+body { grid-template-columns: clamp(200px, 18vw, 256px) minmax(0, 1fr); }
+.rail { min-width: 0; padding: 24px 14px; gap: 16px; }
+.wordmark { padding: 0; gap: 10px; }
+.wordmark img, .head-profile img { flex: 0 0 auto; }
+.wordmark > div, .head-title, .head-profile { min-width: 0; }
+.wordmark strong, .wordmark span { overflow-wrap: break-word; }
+.rail-active { margin-top: 28px; padding: 12px; border-radius: 12px; background: var(--yellow); color: #17160f; }
+.rail-active::before, .rail-active::after { content: none; }
+.workspace { width: 100%; border-radius: 0; }
+.head { min-width: 0; min-height: 76px; }
+.layout { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.8fr); align-items: stretch; }
+.modules { min-width: 0; gap: clamp(10px, 1.25vw, 18px); }
+.module { min-height: 106px; padding: clamp(12px, 1.3vw, 19px); align-items: flex-start; flex-direction: column; justify-content: space-between; }
+.module > .crm-icon { width: 34px; height: 34px; padding: 6px; }
+.module > span { text-align: left; width: 100%; }
+.module strong { font-size: clamp(16px, 1.35vw, 21px); line-height: 1.2; }
+.profile, .form-panel { min-width: 0; }
+.logo-ring { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; padding: 5px; overflow: hidden; background: #fff; }
+.logo-ring img { display: block; flex: 0 0 auto; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 50%; }
+.profile h2 { padding-inline: 10px; }
+.channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.channels span { min-width: 0; }
+.form-icon { flex: 0 0 38px; }
+.form-title h1 { min-width: 0; overflow-wrap: break-word; }
+.form-content { max-width: 490px; width: 100%; }
+.form-content form, .field { min-width: 0; }
+.field input { width: 0; max-width: 100%; }
+.form-content .link-row { gap: 8px 16px; }
+.link-btn { min-height: 32px; }
+@media (min-width: 761px) and (max-width: 1100px) {
+  body { grid-template-columns: 185px minmax(0, 1fr); }
+  .rail { padding-inline: 10px; }
+  .workspace { padding-inline: 18px; }
+  .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "areas" "form" "profile"; }
+}
+@media (max-width: 760px) {
+  body { display: block; }
+  .rail { padding: 12px 16px; gap: 0; border-bottom: 1px solid var(--line); }
+  .workspace { padding-inline: clamp(10px, 3.5vw, 20px); }
+  .head { min-height: 56px; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "areas" "profile"; gap: 14px; }
+  .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .module { min-height: 92px; padding: 12px; }
+  .module > .crm-icon { width: 30px; height: 30px; }
+  .form-content { padding-inline: clamp(14px, 5vw, 22px); }
+  .channels { gap: 6px; }
+}
