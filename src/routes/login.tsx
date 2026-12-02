@@ -40,8 +40,8 @@ function LoginPage() {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     const password = String(values.get("password") ?? "");
-    if (password.length < 8 || password !== String(values.get("repeat") ?? "")) {
-      setError("Use pelo menos 8 caracteres e confirme a mesma senha.");
+    if ((!/^\d{4}$/.test(password) && password.length < 8) || password !== String(values.get("repeat") ?? "")) {
+      setError("Informe um PIN de quatro dígitos ou uma senha de pelo menos oito caracteres e confirme.");
       return;
     }
     setBusy(true);
@@ -128,10 +128,10 @@ function LoginPage() {
     <LoginShell title="Ativar acesso administrativo">
       <p>Usuário: <strong>gislane@adm</strong>. Defina sua senha para entrar no CRM. Este convite é temporário e exclusivo.</p>
       <form onSubmit={onActivate}>
-        <label htmlFor="activation-password">Nova senha (mínimo de 8 caracteres)</label>
-        <div className="field"><Icon name="lock" /><input id="activation-password" name="password" type="password" minLength={8} maxLength={64} autoComplete="new-password" required /></div>
+        <label htmlFor="activation-password">Senha ou PIN de quatro dígitos</label>
+        <div className="field"><Icon name="lock" /><input id="activation-password" name="password" type="password" minLength={4} maxLength={64} autoComplete="new-password" required /></div>
         <label htmlFor="activation-repeat">Confirmar senha</label>
-        <div className="field"><Icon name="lock" /><input id="activation-repeat" name="repeat" type="password" minLength={8} maxLength={64} autoComplete="new-password" required /></div>
+        <div className="field"><Icon name="lock" /><input id="activation-repeat" name="repeat" type="password" minLength={4} maxLength={64} autoComplete="new-password" required /></div>
         <button type="submit" disabled={busy}>{busy ? "Ativando..." : "Ativar e entrar"} <Icon name="arrow" /></button>
         <div className="error" role="alert">{error}</div>
       </form>
