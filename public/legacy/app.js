@@ -278,7 +278,7 @@ window.addEventListener("mineiro:refresh-crm",()=>void refreshMineiroSharedState
 setInterval(refreshMineiroSharedState,3000);
 
 let ui = {
-  view: "home", modal: null, topTab: "Principal", category: "Todas", settingsTab: "Estabelecimento",
+  view: new URLSearchParams(window.location.search).get("modulo") === "whatsapp" ? "whatsappBusiness" : "home", modal: null, topTab: new URLSearchParams(window.location.search).get("modulo") === "whatsapp" ? "WhatsApp Business" : "Principal", category: "Todas", settingsTab: "Estabelecimento",
   filters: { customers: "", products: "", orders: "", delivery: "", catalog: "" },
   paymentMethod: "Dinheiro", paymentAmount: "", paymentManual: false, cashAmount: "", toastTimer: null,
   financeTab: "Resumo", financePeriod: "today", financeStartDate: localDateKey(new Date()), financeEndDate: localDateKey(new Date()), museTab: "Painel", sidebarCollapsed: false, mobileNavOpen: false, theme: localStorage.getItem("consumer-theme") || "light"
@@ -545,7 +545,7 @@ function searchBox(placeholder, filter, value = "") {
 
 const sideGroups = [
   { module: "ADM", label: "Visão geral", items: [
-    ["home", "Início", "home"], ["business", "Meu Negócio", "chart"], ["reports", "Relatórios", "report"]
+    ["home", "Início", "home"], ["whatsappBusiness", "WhatsApp Business", "chat"], ["business", "Meu Negócio", "chart"], ["reports", "Relatórios", "report"]
   ] },
   { module: "ADM", label: "Operação", items: [
     ["pdv", "Caixa / PDV", "register", "F5"], ["tables", "Mesas / Comandas", "table", "F3"],
@@ -563,7 +563,7 @@ const sideGroups = [
     ["settings", "Configurações", "settings"]
   ] },
   { module: "IA", label: "Relacionamento", items: [
-    ["whatsappBusiness", "WhatsApp Business", "chat"], ["adsFunnel", "Ads e Funil", "funnel"]
+    ["adsFunnel", "Ads e Funil", "funnel"]
   ] }
 ];
 function activeTopTab(view) {
