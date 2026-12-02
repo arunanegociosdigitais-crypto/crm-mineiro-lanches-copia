@@ -59,7 +59,7 @@ function installStateBridge() {
 function loadScript(name: string) {
   return new Promise<void>((resolve, reject) => {
     const el = document.createElement("script");
-    el.src = "/legacy/" + name;
+    el.src = "/legacy/" + name + (name === "app.js" ? "?v=sidebar-20261201" : "");
     el.async = false;
     el.onload = () => resolve();
     el.onerror = () => reject(new Error("Falha ao carregar " + name));

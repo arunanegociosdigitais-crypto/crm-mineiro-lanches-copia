@@ -345,3 +345,52 @@ html[data-theme="dark"]{--crm-yellow:#ffd21a;--yellow:#ffd21a;--accent:#ffd21a;-
   .app-shell[data-current-view="home"] .dashboard-orders-period { order:5; }
   .app-shell .dashboard-side-attendant { max-width:220px;margin-inline:auto; }
 }
+
+/* Sidebar stays to the left on desktop/tablet, including the narrow Lovable preview.
+   On phones it is a side drawer, not a panel above the dashboard. */
+.app-shell .mobile-sidebar-dismiss { display:none; }
+.app-shell .crm-left-rail .sidebar-brand { background:transparent; color:#fff; border:0; box-shadow:none; }
+.app-shell .crm-left-rail .restaurant-switch { background:transparent; box-shadow:none; }
+.app-shell .crm-left-rail .restaurant-logo { background:transparent!important; }
+@media (min-width:761px) and (max-width:1020px) {
+  .app-shell .app-frame { display:grid;grid-template-columns:210px minmax(0,1fr);align-items:start;gap:0;min-height:100dvh; }
+  .app-shell.sidebar-collapsed .app-frame { grid-template-columns:76px minmax(0,1fr); }
+  .app-shell .workspace-column { display:block;min-width:0;width:100%; }
+  .app-shell .crm-left-rail { display:flex;position:sticky;top:0;align-self:start;flex-direction:column;width:100%;height:100dvh;max-height:100dvh;min-height:0;overflow:hidden; }
+  .app-shell .crm-left-rail>.sidebar { display:flex;position:static;flex-direction:column;align-items:stretch;width:100%;height:auto;max-height:none;min-height:0;flex:1 1 0;padding:14px 10px;gap:8px;overflow:hidden auto; }
+  .app-shell .sidebar .sidebar-group { display:flex;flex-direction:column;gap:4px;margin:0;min-width:0; }
+  .app-shell .sidebar .sidebar-label { display:block;padding:5px 8px; }
+  .app-shell .sidebar .side-nav { display:flex;width:100%;min-width:0;min-height:42px;justify-content:flex-start;padding:8px;gap:8px; }
+  .app-shell .sidebar .side-nav span:not(.side-shortcut) { display:inline;white-space:normal; }
+  .app-shell .sidebar .side-menu-search { width:100%;padding:8px;justify-content:flex-start; }
+  .app-shell .sidebar .side-menu-search span { display:inline; }
+  .app-shell .sidebar-brand { display:flex;min-height:48px;padding:0 4px; }
+  .app-shell .sidebar-brand>span { display:block;font-size:14px; }
+  .app-shell:not(.sidebar-collapsed) .sidebar .restaurant-switch { display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;padding:6px 0 12px; }
+  .app-shell:not(.sidebar-collapsed) .restaurant-meta { display:block;min-width:0; }
+  .app-shell:not(.sidebar-collapsed) .restaurant-switch .icon-button { display:inline-flex; }
+  .app-shell .sidebar .sidebar-bottom { display:flex;flex-direction:column;margin-top:auto; }
+  .app-shell .sidebar .sidebar-bottom .sidebar-module-switch { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .app-shell .sidebar .sidebar-bottom .sidebar-module-button { flex-direction:column;font-size:10px;gap:3px; }
+  .app-shell .automation-dock { position:static;order:1;flex:0 0 auto;max-height:32dvh;overflow:auto;padding:6px 10px;border-top:1px solid #ffffff20; }
+  .app-shell .automation-dock summary { justify-content:flex-start; }
+  .app-shell .automation-dock-areas { max-height:20dvh; }
+  .app-shell .topbar { position:relative;width:100%;min-width:0;flex-wrap:wrap;gap:7px;padding:10px 12px; }
+  .app-shell .topbar .top-search { flex:1 1 160px;min-width:0; }
+  .app-shell .topbar .theme-toggle>span { display:none; }
+  .app-shell .topbar .user-name { display:none; }
+  .app-shell .main-area { width:100%;min-width:0;padding:12px 14px 28px; }
+  .app-shell.sidebar-collapsed .sidebar .sidebar-label,.app-shell.sidebar-collapsed .sidebar-brand,.app-shell.sidebar-collapsed .sidebar .restaurant-switch,.app-shell.sidebar-collapsed .sidebar .side-nav span,.app-shell.sidebar-collapsed .sidebar .side-menu-search span,.app-shell.sidebar-collapsed .sidebar .help-card { display:none; }
+  .app-shell.sidebar-collapsed .sidebar .side-nav,.app-shell.sidebar-collapsed .sidebar .side-menu-search { justify-content:center;padding:0; }
+  .app-shell.sidebar-collapsed .sidebar .sidebar-bottom .sidebar-module-switch,.app-shell.sidebar-collapsed .automation-dock-areas { grid-template-columns:1fr; }
+  .app-shell.sidebar-collapsed .automation-dock summary { flex-direction:column;justify-content:center;gap:4px;font-size:10px;padding:5px;overflow-wrap:anywhere; }
+}
+@media (max-width:760px) {
+  .app-shell.mobile-nav-open .crm-left-rail { display:flex;position:fixed;inset:0 auto 0 0;z-index:40;width:min(290px,85vw);height:100dvh;max-height:100dvh;min-height:0;overflow:hidden;flex-direction:column;box-shadow:12px 0 40px #0006; }
+  .app-shell.mobile-nav-open .crm-left-rail>.sidebar { display:flex;position:static;flex:1 1 0;min-height:0;max-height:none;width:100%;height:auto;overflow:hidden auto;flex-direction:column; }
+  .app-shell.mobile-nav-open .mobile-sidebar-dismiss { display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:42px;flex:0 0 auto;background:#ffffff14;color:#fff;border:1px solid #ffffff22;border-radius:10px;padding:8px 12px;cursor:pointer; }
+  .app-shell.mobile-nav-open .sidebar .sidebar-group { display:flex;flex-direction:column; }
+  .app-shell.mobile-nav-open .sidebar .restaurant-switch { display:grid;grid-template-columns:minmax(0,1fr) auto; }
+  .app-shell.mobile-nav-open .automation-dock { order:1;flex:0 0 auto;max-height:32dvh;overflow:auto;padding:8px 12px; }
+  .app-shell.mobile-nav-open .automation-dock-areas { max-height:20dvh; }
+}
