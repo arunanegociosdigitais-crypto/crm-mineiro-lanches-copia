@@ -647,12 +647,13 @@ function waRender(){
   const links=(selected)=>`<option value="">Sem conexão</option>${steps.filter(s=>s.id!==edit.id).map(s=>`<option value="${safe(s.id)}" ${selected===s.id?"selected":""}>${safe(s.label)}</option>`).join("")}`;
   body=automationPanel("Fluxo de automação · projeto",`<div class="wa-flow">${steps.map(s=>`<article class="wa-tile"><small>${safe(s.kind)}</small><h3>${safe(s.label)}</h3><p>${safe(s.config)}</p><small>Próximo: ${safe(steps.find(x=>x.id===s.next)?.label||"—")} · Alternativa: ${safe(steps.find(x=>x.id===s.other)?.label||"—")}</small><button class="btn btn-small" data-wa-edit-step="${safe(s.id)}">Editar bloco</button></article>`).join("")||"<p>Adicione o primeiro bloco para construir o fluxo.</p>"}</div><form class="automation-form" data-form="auto-wa-step"><input name="id" type="hidden" value="${safe(edit.id||"")}"><div class="form-row"><label>Tipo<select class="select" name="kind">${automationOptions(kinds,edit.kind)}</select></label><label>Nome<input class="field" name="label" required value="${safe(edit.label||"")}"></label></div><label>Regra ou ação<textarea class="field" name="config" rows="2">${safe(edit.config||"")}</textarea></label><div class="form-row"><label>Conexão principal<select name="next" class="select">${links(edit.next)}</select></label><label>Conexão alternativa<select name="other" class="select">${links(edit.other)}</select></label></div><button class="btn btn-primary" type="submit">Salvar bloco</button><button class="btn" type="button" data-wa-edit-step="">Novo bloco</button></form><p>O desenho é persistido no CRM; execução no servidor ainda não disponível.</p>`);
  }
- if(tab==="Conversas e envios")body=automationPanel("Central de conversas",`<p>Não há sincronização verificada de mensagens oficiais neste projeto. O histórico da extensão permanece disponível nos módulos existentes.</p><div class="wa-actions"><button class="btn" data-auto-tab="Registro manual">Histórico manual</button><button class="btn" data-auto-tab="Lista de envios">Lista existente</button></div>`)+automationPanel("Status de entrega","<p>Enviadas, entregues, lidas, respondidas e falhas: indisponíveis até receber eventos oficiais. Nenhum número fictício é exibido.</p>");
+ if(tab==="Conversas e envios")body=waInboxView();
  if(tab==="IA e controles")body=automationPanel("Provedores de inteligência artificial","<p>Gemini, OpenAI e DeepSeek: nenhuma credencial verificada para este módulo. O cadastro seguro depende de armazenamento de segredos no servidor. Não insira chaves em campos do CRM ou no GitHub.</p>")+automationPanel("Controle de execução","<p>Todos os disparos deste módulo permanecem bloqueados. O registro de pedidos existente não foi alterado.</p><a href=\"https://lovable.dev\" target=\"_blank\" rel=\"noopener noreferrer\">Abrir Lovable para conferir a conexão</a>");
  return `<section class="wa-center">${notice}${nav}${body}</section>`;
 }
 
 function waSubmit(form){
+ if(waInboxSubmit(form))return true;
  const type=form.dataset.form;if(!["auto-wa-funnel","auto-wa-draft","auto-wa-step"].includes(type))return false;
  const fd=new FormData(form), val=k=>String(fd.get(k)||"").trim(), int=k=>Number(val(k));
  if(type==="auto-wa-funnel"){
@@ -674,9 +675,70 @@ function waSubmit(form){
 }
 
 function waClick(target){
+ if(waInboxClick(target))return true;
  const d=target.dataset;
  if(d.waTab!==undefined){ui.waTab=d.waTab;render();return true;}
  for(const [key,field] of [["waEditFunnel","waEditFunnel"],["waEditDraft","waEditDraft"],["waEditStep","waEditStep"]]){if(d[key]!==undefined){ui[field]=d[key];render();return true;}}
  if(d.waCopyDraft||d.waCloseDraft){const row=(state.whatsappDrafts||[]).find(x=>x.id===(d.waCopyDraft||d.waCloseDraft));if(row){if(d.waCopyDraft)state.whatsappDrafts.unshift({...row,id:makeId(),name:row.name+" · Cópia",status:"Rascunho",authorized:false});else{row.status="Encerrada";row.authorized=false;}persist();render();}return true;}
+ return false;
+}
+
+
+function waInboxRows(crm){
+ return (Array.isArray(crm.manualCaptures)?crm.manualCaptures:[]).filter(r=>r&&r.actor==="muse"&&["conversation","message","delivery"].includes(r.kind)&&typeof r.id==="string").slice().sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0));
+}
+
+function waInboxOrder(crm,recordId,input){
+ const fail=reason=>({ok:false,reason});
+ const record=waInboxRows(crm).find(r=>r.id===recordId&&r.kind==="conversation");
+ if(!record)return fail("Selecione uma conversa registrada.");
+ if(record.orderId||crm.orders.some(o=>o.manualCaptureId===record.id||o.whatsappSourceRecordId===record.id))return fail("Esta conversa já possui pedido vinculado.");
+ const customer=crm.customers.find(c=>c.id===record.customerId);
+ if(!customer)return fail("Vincule o cliente ao registro antes de criar o pedido.");
+ if(input.confirmed!==true||!["Balcão","Delivery"].includes(input.type))return fail("Confirme o pedido e o tipo de atendimento.");
+ const address=String(input.address||"").trim();
+ if(input.type==="Delivery"&&!address)return fail("Informe o endereço da entrega.");
+ if(!["Pix","Dinheiro","Cartão","Fiado","A definir"].includes(input.method))return fail("Selecione a forma de pagamento.");
+ if(!Array.isArray(input.lines)||!input.lines.length||input.lines.length>30)return fail("Selecione os produtos.");
+ const quantities=new Map();
+ for(const line of input.lines){if(!line.productId||!Number.isSafeInteger(line.qty)||line.qty<1||line.qty>99)return fail("Confira os itens e quantidades.");quantities.set(line.productId,(quantities.get(line.productId)||0)+line.qty);}
+ const items=[];
+ for(const [id,qty] of quantities){const p=crm.products.find(p=>p.id===id&&p.active===true);if(!p||!Number.isFinite(p.price)||p.price<0||qty>99)return fail("Produto ou quantidade inválida.");items.push({productId:p.id,name:p.name,price:p.price,qty,notes:""});}
+ const fee=input.type==="Delivery"?crm.business?.deliveryFee??6:0;if(!Number.isFinite(fee)||fee<0)return fail("Taxa de entrega inválida.");
+ const occupied=new Set(crm.orders.map(o=>String(o.id)));if(crm.draftOrder)occupied.add(String(crm.draftOrder.id));
+ let next=Math.max(1,Number(crm.nextOrder)||1);if(!Number.isSafeInteger(next))return fail("Numeração inválida.");
+ while(occupied.has(String(next).padStart(6,"0")))next++;
+ return {ok:true,next:next+1,order:{id:String(next).padStart(6,"0"),type:input.type,channel:"WhatsApp",table:null,customerId:customer.id,createdAt:input.createdAt,status:input.type==="Delivery"?"Aguardando entregador":"Em atendimento",deliveryFee:fee,deliveryAddress:input.type==="Delivery"?address:"",items,notes:String(input.notes||"").trim(),paymentMethodRequested:input.method,payments:[],handoffHistory:[],manualCaptureId:record.id,whatsappSourceRecordId:record.id}};
+}
+
+function waInboxView(){
+ const all=waInboxRows(state),query=String(ui.waInboxQuery||"").toLowerCase(),rows=all.filter(r=>!query||[r.customerName,r.phone,r.notes].some(x=>String(x||"").toLowerCase().includes(query)));
+ const selected=rows.find(r=>r.id===ui.waInboxRecord)||rows[0],linked=selected&&(state.orders||[]).find(o=>o.manualCaptureId===selected.id||o.whatsappSourceRecordId===selected.id||String(o.id)===String(selected.orderId||""));
+ const products=(state.products||[]).filter(p=>p.active===true);
+ const opts='<option value="">Escolha um produto</option>'+products.map(p=>`<option value="${safe(p.id)}">${safe(p.name)} · ${money(p.price)}</option>`).join("");
+ const customer=selected&&getCustomer(selected.customerId);
+ const lines=Array.from({length:Math.min(30,Math.max(1,ui.waInboxLines||3))},(_,i)=>`<div class="wa-inbox-line"><label>Produto ${i+1}<select class="select" name="productId">${opts}</select></label><label>Qtd.<input name="qty" class="field" type="number" min="1" max="99" value="1"></label></div>`).join("");
+ const form=selected?.kind==="conversation"&&!linked&&!selected.orderId&&customer?`<form class="automation-form" data-form="auto-wa-inbox-order"><input type="hidden" name="recordId" value="${safe(selected.id)}"><div class="form-row"><label>Tipo<select class="select" name="type">${automationOptions(["Balcão","Delivery"])}</select></label><label>Pagamento solicitado<select class="select" name="method">${automationOptions(["A definir","Pix","Dinheiro","Cartão","Fiado"])}</select></label></div><label>Endereço (obrigatório para delivery)<input class="field" name="address" value="${safe(selected.address||customer.address||"")}"></label>${lines}<button type="button" class="btn" data-wa-more-lines>Adicionar mais linhas</button><label>Observação do pedido<textarea class="field" name="notes" rows="2"></textarea></label><label><input type="checkbox" name="confirmed" required> Conferi os itens, quantidades e a confirmação do cliente.</label><button type="submit" class="btn btn-primary">Registrar pedido confirmado</button><small>Preços do cardápio vigente. Pagamento não é registrado como recebido. Delivery segue a fila e atribuição existentes.</small></form>`:"";
+ return automationMetrics([["Registros do CRM",all.length],["Conversas registradas",all.filter(r=>r.kind==="conversation").length],["Textos preparados",all.filter(r=>r.kind==="message").length]])+automationPanel("Caixa de entrada · histórico registrado",`<p class="wa-inbox-note">Dados do Muse e de registros manuais do CRM. Este histórico não equivale à sincronização da API oficial da Meta.</p><form class="wa-actions" data-form="auto-wa-inbox-search"><input class="field" name="query" placeholder="Buscar nome, telefone ou texto" value="${safe(ui.waInboxQuery||"")}"><button class="btn" type="submit">Buscar</button><button class="btn" data-wa-clear-search type="button">Limpar</button></form><div class="wa-inbox"><div class="wa-inbox-list">${rows.slice(0,ui.waInboxLimit||50).map(r=>`<button type="button" class="wa-inbox-entry" data-wa-inbox-record="${safe(r.id)}" aria-current="${selected?.id===r.id?"true":"false"}"><strong>${safe(r.customerName||r.phone||"Contato")}</strong><small>${safe(r.kind==="message"?"Texto preparado":r.kind==="delivery"?"Entrega registrada":"Conversa registrada")} · ${safe(dateTime(r.createdAt))}</small><span>${safe(String(r.notes||"").slice(0,130))}</span></button>`).join("")||"<p>Nenhum registro correspondente.</p>"}${rows.length>(ui.waInboxLimit||50)?'<button class="btn" data-wa-more-inbox type="button">Mais registros</button>':""}</div><div class="wa-inbox-detail">${selected?`<h3>${safe(selected.customerName||selected.phone||"Contato")}</h3><p>${safe(selected.phone||"Telefone não registrado")}</p><div class="wa-inbox-note"><small>${safe(dateTime(selected.createdAt))} · ${safe(selected.kind==="message"?"Texto preparado (não comprova envio)":"Registro do CRM")}</small><p>${safe(selected.notes||"")}</p></div>${linked?`<p>Pedido vinculado: <strong>${safe(linked.id)}</strong> · ${safe(linked.status)}</p><button class="btn" data-action="view-order" data-order-id="${safe(linked.id)}">Consultar pedido</button>`:selected.orderId?`<p>Pedido vinculado: ${safe(selected.orderId)}</p>`:!customer&&selected.kind==="conversation"?"<p>Cliente não vinculado. Revise o cadastro antes de converter.</p>":""}${form}`:"<p>Selecione um registro para visualizar os detalhes.</p>"}</div></div>`)+automationPanel("Eventos oficiais","<p>Recebimento, envio e confirmação de leitura da Meta ainda não verificados. O painel não envia mensagens por conta própria.</p>");
+}
+
+function waInboxSubmit(form){
+ const type=form.dataset.form;if(!["auto-wa-inbox-search","auto-wa-inbox-order"].includes(type))return false;
+ const data=new FormData(form),val=k=>String(data.get(k)||"").trim();
+ if(type==="auto-wa-inbox-search"){ui.waInboxQuery=val("query");ui.waInboxRecord="";ui.waInboxLimit=50;render();return true;}
+ if(!consumerStateReady||consumerCloudStatus!=="saved"||consumerCloudSaveInFlight){notify("Aguarde a sincronização do CRM antes de registrar o pedido.","error");return true;}
+ const products=data.getAll("productId"),qtys=data.getAll("qty"),lines=products.map((productId,i)=>({productId:String(productId),qty:Number(qtys[i])})).filter(x=>x.productId);
+ const result=waInboxOrder(state,val("recordId"),{confirmed:data.has("confirmed"),type:val("type"),address:val("address"),method:val("method"),notes:val("notes"),lines,createdAt:nowIso()});
+ if(!result.ok){notify(result.reason,"error");return true;}
+ const record=(state.manualCaptures||[]).find(r=>r.id===val("recordId"));
+ state.orders.unshift(result.order);state.nextOrder=result.next;record.orderId=result.order.id;record.status="Pedido registrado após conferência";persist();render();notify("Pedido registrado. Confira o status de sincronização.");return true;
+}
+
+function waInboxClick(target){
+ const d=target.dataset;
+ if(d.waInboxRecord!==undefined){ui.waInboxRecord=d.waInboxRecord;ui.waInboxLines=3;render();return true;}
+ if(d.waClearSearch!==undefined){ui.waInboxQuery="";ui.waInboxRecord="";ui.waInboxLimit=50;render();return true;}
+ if(d.waMoreInbox!==undefined){ui.waInboxLimit=(ui.waInboxLimit||50)+50;render();return true;}
+ if(d.waMoreLines!==undefined){const form=target.form;if(!form)return true;const rows=form.querySelectorAll(".wa-inbox-line");if(rows.length>=30){notify("Limite de 30 linhas.","error");return true;}const clone=rows[rows.length-1].cloneNode(true);clone.querySelector("select").value="";clone.querySelector("input").value="1";clone.querySelector("label").firstChild.textContent="Produto "+(rows.length+1);target.before(clone);return true;}
  return false;
 }
