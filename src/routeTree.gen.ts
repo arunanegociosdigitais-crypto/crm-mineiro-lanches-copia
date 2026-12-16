@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as ApiPublicN8nMineiroInboxRouteImport } from './routes/api/public/n8n/mineiro/inbox'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,71 @@ const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicN8nMineiroInboxRoute =
+  ApiPublicN8nMineiroInboxRouteImport.update({
+    id: '/api/public/n8n/mineiro/inbox',
+    path: '/api/public/n8n/mineiro/inbox',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/api/public/n8n/mineiro/inbox': typeof ApiPublicN8nMineiroInboxRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/api/public/n8n/mineiro/inbox': typeof ApiPublicN8nMineiroInboxRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/api/public/n8n/mineiro/inbox': typeof ApiPublicN8nMineiroInboxRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/redefinir-senha'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/redefinir-senha'
+    | '/api/public/whatsapp/webhook'
+    | '/api/public/n8n/mineiro/inbox'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/redefinir-senha'
-  id: '__root__' | '/' | '/login' | '/redefinir-senha'
+  to:
+    | '/'
+    | '/login'
+    | '/redefinir-senha'
+    | '/api/public/whatsapp/webhook'
+    | '/api/public/n8n/mineiro/inbox'
+  id:
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/redefinir-senha'
+    | '/api/public/whatsapp/webhook'
+    | '/api/public/n8n/mineiro/inbox'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
+  ApiPublicN8nMineiroInboxRoute: typeof ApiPublicN8nMineiroInboxRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +120,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/n8n/mineiro/inbox': {
+      id: '/api/public/n8n/mineiro/inbox'
+      path: '/api/public/n8n/mineiro/inbox'
+      fullPath: '/api/public/n8n/mineiro/inbox'
+      preLoaderRoute: typeof ApiPublicN8nMineiroInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +141,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
+  ApiPublicN8nMineiroInboxRoute: ApiPublicN8nMineiroInboxRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
