@@ -12,6 +12,7 @@ export const Route = createFileRoute("/")({
       { rel: "stylesheet", href: "/legacy/crm-layout.css" },
       { rel: "stylesheet", href: "/legacy/automacao.css?v=mineiro-logo-transparent-20261216" },
       { rel: "stylesheet", href: "/legacy/dashboard-theme.css?v=mineiro-dashboard-20261216" },
+      { rel: "stylesheet", href: "/legacy/pdv-enhancements.css?v=mineiro-pdv-quick-20261216" },
     ],
   }),
   component: CrmPage,

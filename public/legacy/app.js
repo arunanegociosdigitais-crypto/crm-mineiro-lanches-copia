@@ -280,7 +280,7 @@ setInterval(refreshMineiroSharedState,3000);
 let ui = {
   view: new URLSearchParams(window.location.search).get("modulo") === "whatsapp" ? "whatsappBusiness" : "home", modal: null, topTab: new URLSearchParams(window.location.search).get("modulo") === "whatsapp" ? "WhatsApp Business" : "Principal", category: "Todas", settingsTab: "Estabelecimento",
   filters: { customers: "", products: "", orders: "", delivery: "", catalog: "" },
-  paymentMethod: "Dinheiro", paymentAmount: "", paymentManual: false, cashAmount: "", toastTimer: null,
+  paymentMethod: "Dinheiro", paymentAmount: "", paymentManual: false, paymentSplitCount: 1, catalogSelected: 0, cashAmount: "", toastTimer: null,
   financeTab: "Resumo", financePeriod: "today", financeStartDate: localDateKey(new Date()), financeEndDate: localDateKey(new Date()), museTab: "Painel", sidebarCollapsed: false, mobileNavOpen: false, theme: localStorage.getItem("consumer-theme") || "light"
 };
 
@@ -785,15 +785,110 @@ function renderOrdersTable(orders) {
   return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Pedido</th><th>Data e hora</th><th>Tipo</th><th>Cliente</th><th>Status</th><th>Itens</th><th class="align-right">Pedido</th><th class="align-right">Taxa delivery</th></tr></thead><tbody>${orders.length ? orders.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(order => `<tr data-action="view-order" data-order-id="${safe(order.id)}" style="cursor:pointer"><td class="primary-cell">${safe(order.displayNumber || order.id)}</td><td>${dateTime(order.createdAt)}</td><td>${safe(order.type)}</td><td>${safe(customerName(order.customerId))}</td><td>${badge(order.status)}</td><td>${order.items.reduce((n, item) => n + num(item.qty), 0)}</td><td class="align-right">${money(orderTotal(order))}</td><td class="align-right text-gold">${order.type === "Delivery" ? money(order.deliveryFee) : "—"}</td></tr>`).join("") : `<tr><td colspan="8">${empty("order", "Nenhum pedido neste período", "Os pedidos reais do Mineiro Lanches aparecerão aqui depois do primeiro lançamento.")}</td></tr>`}</tbody></table></div>`;
 }
 
+function pdvSearchText(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function pdvCatalogProducts() {
+  const query = pdvSearchText(ui.filters.catalog);
+  const tokens = query.split(/\s+/).filter(Boolean);
+  const products = state.products.filter(product => {
+    if (!product.active || (ui.category !== "Todas" && product.category !== ui.category)) return false;
+    const searchable = pdvSearchText([product.name, product.category, product.description, product.id, product.code, product.sku, product.barcode].filter(Boolean).join(" "));
+    return tokens.every(token => searchable.includes(token));
+  });
+  if (!query) return products;
+  const score = product => {
+    const name = pdvSearchText(product.name);
+    const codes = [product.id, product.code, product.sku, product.barcode].map(pdvSearchText);
+    if (codes.includes(query) || name === query) return 0;
+    if (name.startsWith(query)) return 1;
+    if (tokens.every(token => name.includes(token))) return 2;
+    return 3;
+  };
+  return products.slice().sort((a, b) => score(a) - score(b) || String(a.name).localeCompare(String(b.name), "pt-BR"));
+}
+function pdvQuickIndex(products) {
+  return Math.max(0, Math.min(Number(ui.catalogSelected) || 0, Math.min(products.length, 8) - 1));
+}
+function renderPdvQuickRows(products) {
+  if (!String(ui.filters.catalog || "").trim()) return "";
+  if (!products.length) return '<p class="pdv-quick-empty">Nenhum produto encontrado.</p>';
+  const selected = pdvQuickIndex(products);
+  return products.slice(0, 8).map((product, index) => `<button type="button" role="option" tabindex="-1" id="pdv-quick-option-${index}" aria-selected="${index === selected}" class="pdv-quick-option ${index === selected ? "selected" : ""}" data-action="pdv-quick-add" data-product-id="${safe(product.id)}"><span><strong>${safe(product.name)}</strong><small>${safe(product.category)}</small></span><strong>${money(product.price)}</strong>${icon("plus")}</button>`).join("");
+}
+function renderPdvSearch(products) {
+  const searching = Boolean(String(ui.filters.catalog || "").trim());
+  const active = searching && products.length ? `aria-activedescendant="pdv-quick-option-${pdvQuickIndex(products)}"` : "";
+  return `<div class="pdv-search-block"><label class="search-field">${icon("search")}<input class="field" type="search" role="combobox" aria-autocomplete="list" aria-controls="pdv-quick-results" aria-expanded="${searching}" ${active} data-filter="catalog" value="${safe(ui.filters.catalog || "")}" placeholder="Digite o produto ou código" aria-label="Buscar produto ou código" autocomplete="off"></label><div class="pdv-quick-results" id="pdv-quick-results" role="listbox" aria-label="Seleção rápida de produtos" ${searching ? "" : "hidden"}>${renderPdvQuickRows(products)}</div></div>`;
+}
+function renderPdvProductCards(products) {
+  return products.length ? products.map(product => `<button type="button" class="product-card" data-action="add-product" data-product-id="${safe(product.id)}"><span class="product-add-mark" aria-hidden="true">${icon("plus")}</span><span class="product-color">${icon(productCategoryIcon(product.category))}</span><span class="product-card-name">${safe(product.name)}</span><span class="product-card-price">${money(product.price)}</span></button>`).join("") : empty("search", "Nenhum produto encontrado", "Ajuste a busca ou selecione outra categoria.");
+}
+function updatePdvQuickSelection(products = pdvCatalogProducts()) {
+  const search = ROOT.querySelector('[data-filter="catalog"]');
+  const searching = Boolean(String(ui.filters.catalog || "").trim());
+  const selected = pdvQuickIndex(products);
+  ui.catalogSelected = selected;
+  if (search) {
+    search.setAttribute("aria-expanded", String(searching));
+    if (searching && products.length) search.setAttribute("aria-activedescendant", `pdv-quick-option-${selected}`);
+    else search.removeAttribute("aria-activedescendant");
+  }
+  ROOT.querySelectorAll(".pdv-quick-option").forEach((button, index) => {
+    button.classList.toggle("selected", index === selected);
+    button.setAttribute("aria-selected", String(index === selected));
+  });
+}
+function updatePdvCatalog() {
+  const products = pdvCatalogProducts();
+  const quick = ROOT.querySelector("#pdv-quick-results");
+  const grid = ROOT.querySelector(".product-grid");
+  const count = ROOT.querySelector(".pdv-catalog-count");
+  if (quick) { quick.hidden = !String(ui.filters.catalog || "").trim(); quick.innerHTML = renderPdvQuickRows(products); }
+  if (grid) grid.innerHTML = renderPdvProductCards(products);
+  if (count) count.textContent = `${products.length} produtos`;
+  ROOT.querySelectorAll(".category-strip .category-chip").forEach(button => button.classList.toggle("active", button.dataset.category === ui.category));
+  updatePdvQuickSelection(products);
+}
+function focusPdvCatalog() {
+  ROOT.querySelector('[data-filter="catalog"]')?.focus();
+}
+function handlePdvSearchKey(event) {
+  if (ui.view !== "pdv" || ui.modal || event.target?.dataset?.filter !== "catalog" || event.isComposing) return false;
+  if (!String(ui.filters.catalog || "").trim()) return false;
+  const products = pdvCatalogProducts();
+  const count = Math.min(products.length, 8);
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (count) {
+      ui.catalogSelected = (pdvQuickIndex(products) + (event.key === "ArrowDown" ? 1 : count - 1)) % count;
+      updatePdvQuickSelection(products);
+      ROOT.querySelector(".pdv-quick-option.selected")?.scrollIntoView({ block: "nearest" });
+    }
+    return true;
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const product = products[pdvQuickIndex(products)];
+    if (product) addProduct(product.id, true);
+    return true;
+  }
+  if (event.key === "Escape") {
+    event.preventDefault();
+    ui.filters.catalog = ""; ui.catalogSelected = 0; event.target.value = "";
+    updatePdvCatalog();
+    return true;
+  }
+  return false;
+}
 function renderPdv() {
   const order = ensureDraft();
   const customer = getCustomer(order.customerId);
   const total = orderTotal(order);
   const categories = ["Todas", ...new Set(state.products.filter(p => p.active).map(p => p.category))];
-  const query = (ui.filters.catalog || "").toLowerCase();
-  const products = state.products.filter(product => product.active && (ui.category === "Todas" || product.category === ui.category) && (!query || `${product.name} ${product.category} ${product.description || ""}`.toLowerCase().includes(query)));
+  const products = pdvCatalogProducts();
   const actions = `${btn("Selecionar pedido", "select-open-order", "", "", "order")}${btn("Cancelar pedido", "cancel-draft", "btn-danger", "", "close")}${btn("Pagamento  ·  F5", "payment", "btn-success", total <= 0 ? "disabled" : "", "wallet")}`;
-  return `${pageHead("Pedido no Caixa", "Lance produtos, vincule o cliente e conclua o pagamento.", actions, "Principal / PDV")}<div class="pdv-workspace"><section class="pdv-panel"><div class="pdv-panel-head"><span class="order-type-icon">${orderTypeIcon(order.type)}</span><div><h2>Pedido ${safe(order.displayNumber || order.id)}</h2><small>${order.table ? `Mesa ${pad(order.table, 2)} · ` : ""}${dateTime(order.createdAt)}</small></div><span class="head-spacer"></span><select class="select order-type-select" data-change="order-type" aria-label="Tipo de pedido"><option ${order.type === "Balcão" ? "selected" : ""}>Balcão</option><option ${order.type === "Mesa" ? "selected" : ""}>Mesa</option><option ${order.type === "Delivery" ? "selected" : ""}>Delivery</option></select></div><div class="order-panel-body"><div class="client-picker"><span class="order-type-icon">${icon("person")}</span><div class="client-picker-info"><strong>${safe(customer?.name || "Cliente não identificado")}</strong><span>${safe(customer?.phone || (order.type === "Delivery" ? "Selecione o cliente do delivery" : "Sem cliente vinculado"))}</span></div><button type="button" class="btn" data-action="pick-customer">${customer ? "Trocar" : "Vincular cliente"}</button></div>${order.type === "Delivery" ? renderDeliveryOrderFields(order, customer) : ""}<div class="order-items-wrap">${order.items.length ? order.items.map((item, index) => `<div class="order-item"><span class="order-item-name">${safe(item.name)}<small>${money(item.price)} cada</small></span><button type="button" class="icon-button order-item-edit" data-action="edit-order-item" data-index="${index}" title="Editar produto">${icon("edit")}<span>Editar</span></button><span class="qty-control"><button type="button" data-action="qty" data-index="${index}" data-delta="-1" aria-label="Diminuir">${icon("minus")}</button><span>${num(item.qty)}</span><button type="button" data-action="qty" data-index="${index}" data-delta="1" aria-label="Aumentar">${icon("plus")}</button></span><span class="order-item-price">${money(item.price * item.qty)}</span><button type="button" class="icon-button order-item-remove" data-action="remove-item" data-index="${index}" title="Remover">${icon("trash")}</button></div>`).join("") : empty("box", "Pedido sem produtos", "Escolha um produto na lista ao lado.")}</div><div class="order-notes"><input class="field" type="text" name="draft-notes" data-change="draft-notes" value="${safe(order.notes || "")}" placeholder="Observação do pedido"><button type="button" class="btn btn-small" data-action="print-order">${icon("printer")}Imprimir</button></div>${renderPdvMobileActions(order)}<div class="order-summary"><div class="summary-line"><span>Subtotal</span><strong>${money(orderSubtotal(order))}</strong></div><div class="summary-line"><span>${order.couponCode ? `Cupom ${safe(order.couponCode)} · ` : ""}${order.discount ? `Desconto · ${money(order.discount)}` : "Desconto"}</span><div class="summary-actions"><button type="button" class="btn btn-quiet btn-small" data-action="apply-coupon">Cupom</button><button type="button" class="btn btn-quiet btn-small" data-action="discount">Desconto</button></div></div>${order.type === "Delivery" ? `<div class="summary-line delivery-fee-line"><span>Taxa de entrega · repasse separado</span><strong>${money(order.deliveryFee ?? state.business.deliveryFee ?? 6)}</strong></div>` : ""}<div class="summary-line total"><span>Total do pedido</span><strong>${money(total)}</strong></div><div class="order-actions">${btn("Salvar e voltar", "save-draft", "", "", "check")}${btn("Receber pagamento", "payment", "btn-success", total <= 0 ? "disabled" : "", "wallet")}</div></div></div></section><section class="pdv-panel"><div class="pdv-panel-head"><div><h2>Localizar Produto</h2><small>Selecione para adicionar ao pedido</small></div><span class="head-spacer"></span><span class="badge blue">${products.length} produtos</span></div><div class="catalog-panel-body"><div class="catalog-tools">${searchBox("Buscar produto ou código", "catalog", ui.filters.catalog || "")}<button type="button" class="btn" data-view="products">${icon("settings")}Gerenciar</button></div><div class="category-strip">${categories.map(category => `<button type="button" class="category-chip ${ui.category === category ? "active" : ""}" data-category="${safe(category)}">${safe(category)}</button>`).join("")}</div><div class="product-grid">${products.length ? products.map(product => `<button type="button" class="product-card" data-action="add-product" data-product-id="${safe(product.id)}"><span class="product-add-mark" aria-hidden="true">${icon("plus")}</span><span class="product-color">${icon(productCategoryIcon(product.category))}</span><span class="product-card-name">${safe(product.name)}</span><span class="product-card-price">${money(product.price)}</span></button>`).join("") : empty("search", "Nenhum produto encontrado", "Ajuste a busca ou selecione outra categoria.")}</div><div class="catalog-hint">Clique no produto para adicionar · F3 posiciona a busca · F5 abre o pagamento</div></div></section></div>`;
+  return `${pageHead("Pedido no Caixa", "Lance produtos, vincule o cliente e conclua o pagamento.", actions, "Principal / PDV")}<div class="pdv-workspace"><section class="pdv-panel"><div class="pdv-panel-head"><span class="order-type-icon">${orderTypeIcon(order.type)}</span><div><h2>Pedido ${safe(order.displayNumber || order.id)}</h2><small>${order.table ? `Mesa ${pad(order.table, 2)} · ` : ""}${dateTime(order.createdAt)}</small></div><span class="head-spacer"></span><select class="select order-type-select" data-change="order-type" aria-label="Tipo de pedido"><option ${order.type === "Balcão" ? "selected" : ""}>Balcão</option><option ${order.type === "Mesa" ? "selected" : ""}>Mesa</option><option ${order.type === "Delivery" ? "selected" : ""}>Delivery</option></select></div><div class="order-panel-body"><div class="client-picker"><span class="order-type-icon">${icon("person")}</span><div class="client-picker-info"><strong>${safe(customer?.name || "Cliente não identificado")}</strong><span>${safe(customer?.phone || (order.type === "Delivery" ? "Selecione o cliente do delivery" : "Sem cliente vinculado"))}</span></div><button type="button" class="btn" data-action="pick-customer">${customer ? "Trocar" : "Vincular cliente"}</button></div>${order.type === "Delivery" ? renderDeliveryOrderFields(order, customer) : ""}<div class="order-items-wrap">${order.items.length ? order.items.map((item, index) => `<div class="order-item"><span class="order-item-name">${safe(item.name)}<small>${money(item.price)} cada</small></span><button type="button" class="icon-button order-item-edit" data-action="edit-order-item" data-index="${index}" title="Editar produto">${icon("edit")}<span>Editar</span></button><span class="qty-control"><button type="button" data-action="qty" data-index="${index}" data-delta="-1" aria-label="Diminuir">${icon("minus")}</button><span>${num(item.qty)}</span><button type="button" data-action="qty" data-index="${index}" data-delta="1" aria-label="Aumentar">${icon("plus")}</button></span><span class="order-item-price">${money(item.price * item.qty)}</span><button type="button" class="icon-button order-item-remove" data-action="remove-item" data-index="${index}" title="Remover">${icon("trash")}</button></div>`).join("") : empty("box", "Pedido sem produtos", "Escolha um produto na lista ao lado.")}</div><div class="order-notes"><input class="field" type="text" name="draft-notes" data-change="draft-notes" value="${safe(order.notes || "")}" placeholder="Observação do pedido"><button type="button" class="btn btn-small" data-action="print-order">${icon("printer")}Imprimir</button></div>${renderPdvMobileActions(order)}<div class="order-summary"><div class="summary-line"><span>Subtotal</span><strong>${money(orderSubtotal(order))}</strong></div><div class="summary-line"><span>${order.couponCode ? `Cupom ${safe(order.couponCode)} · ` : ""}${order.discount ? `Desconto · ${money(order.discount)}` : "Desconto"}</span><div class="summary-actions"><button type="button" class="btn btn-quiet btn-small" data-action="apply-coupon">Cupom</button><button type="button" class="btn btn-quiet btn-small" data-action="discount">Desconto</button></div></div>${order.type === "Delivery" ? `<div class="summary-line delivery-fee-line"><span>Taxa de entrega · repasse separado</span><strong>${money(order.deliveryFee ?? state.business.deliveryFee ?? 6)}</strong></div>` : ""}<div class="summary-line total"><span>Total do pedido</span><strong>${money(total)}</strong></div><div class="order-actions">${btn("Salvar e voltar", "save-draft", "", "", "check")}${btn("Receber pagamento", "payment", "btn-success", total <= 0 ? "disabled" : "", "wallet")}</div></div></div></section><section class="pdv-panel"><div class="pdv-panel-head"><div><h2>Localizar Produto</h2><small>Selecione para adicionar ao pedido</small></div><span class="head-spacer"></span><span class="badge blue pdv-catalog-count">${products.length} produtos</span></div><div class="catalog-panel-body"><div class="catalog-tools">${renderPdvSearch(products)}<button type="button" class="btn" data-view="products">${icon("settings")}Gerenciar</button></div><div class="category-strip">${categories.map(category => `<button type="button" class="category-chip ${ui.category === category ? "active" : ""}" data-category="${safe(category)}">${safe(category)}</button>`).join("")}</div><div class="product-grid">${renderPdvProductCards(products)}</div><div class="catalog-hint">Digite para localizar · ↑ ↓ selecionam · Enter adiciona · F3 busca · F5 pagamento</div></div></section></div>`;
 }
 
 function renderTables() {
@@ -1140,14 +1235,90 @@ function renderCashModal() {
   const expected = num(state.cash.openingAmount) + cashReceived + current.filter(move => move.type === "suprimento").reduce((sum, move) => sum + num(move.amount), 0) - current.filter(move => move.type === "sangria").reduce((sum, move) => sum + num(move.amount), 0);
   return modalShell("Caixa aberto", `<div class="cash-result"><div class="cash-result-item"><span>Aberto desde</span><strong>${dateTime(state.cash.openedAt)}</strong></div><div class="cash-result-item"><span>Fundo de abertura</span><strong>${money(state.cash.openingAmount)}</strong></div><div class="cash-result-item"><span>Vendas do dia</span><strong>${money(allSales)}</strong></div><div class="cash-result-item"><span>Dinheiro esperado</span><strong>${money(expected)}</strong></div></div><div class="modal-note" style="margin-top:13px">O fechamento encerra as vendas deste caixa e mostra o resumo da operação.</div>`, `${btn("Cancelar", "close-modal")}${btn("Suprimento / Sangria", "cash-move", "")}${btn("Fechar Caixa", "close-cash", "btn-primary")}`);
 }
+function pdvMoneyCents(value) {
+  const amount = Number(value);
+  const cents = Math.round((amount + Number.EPSILON) * 100);
+  return Number.isSafeInteger(cents) ? Math.max(0, cents) : 0;
+}
+function pdvParsePaymentCents(value) {
+  const text = String(value ?? "").trim();
+  if (!/^(?:\d+(?:[.,]\d{0,2})?|[.,]\d{1,2})$/.test(text)) return null;
+  const amount = Number(text.replace(",", "."));
+  const cents = Math.round((amount + Number.EPSILON) * 100);
+  return Number.isSafeInteger(cents) && cents >= 0 ? cents : null;
+}
+function pdvAmountText(cents) {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+function pdvPaymentDetails(order) {
+  const total = pdvMoneyCents(orderTotal(order));
+  const paid = (order.payments || []).reduce((sum, payment) => sum + pdvMoneyCents(payment.amount), 0);
+  const due = Math.max(0, total - paid);
+  const parts = Math.max(1, Math.min(20, Number.isInteger(ui.paymentSplitCount) ? ui.paymentSplitCount : 1, Math.max(1, due)));
+  const target = Math.ceil(due / parts);
+  const received = ui.paymentManual ? pdvParsePaymentCents(ui.paymentAmount) : target;
+  const cash = ui.paymentMethod === "Dinheiro";
+  let error = "";
+  if (paid > total) error = "Os lançamentos superam o total. Remova ou ajuste um pagamento antes de concluir.";
+  else if (total <= 0) error = "O pedido precisa ter um valor maior que zero.";
+  else if (due > 0 && (received === null || received <= 0)) error = "Informe um valor válido maior que zero.";
+  else if (due > 0 && !cash && received > target) error = "Esta forma de pagamento não gera troco. Informe até " + money(target / 100) + ".";
+  const settled = total > 0 && due === 0 && paid === total;
+  const applied = !error && due > 0 ? Math.min(received, target) : 0;
+  const change = cash && !error && due > 0 ? Math.max(0, received - applied) : 0;
+  const remaining = Math.max(0, due - applied);
+  const canConfirm = !error && (settled || applied > 0);
+  return { total, paid, due, parts, target, received, applied, change, remaining, error, settled, canConfirm };
+}
+function pdvPaymentButtonLabel(details) {
+  return details.settled || (details.canConfirm && details.remaining === 0) ? "Concluir venda" : "Registrar pagamento";
+}
+function updatePdvPaymentLive() {
+  if (ui.modal?.type !== "payment" || !state.draftOrder) return;
+  const details = pdvPaymentDetails(state.draftOrder);
+  const write = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+  write("pdv-payment-applied", money(details.applied / 100));
+  write("pdv-payment-change", money(details.change / 100));
+  write("pdv-payment-remaining", money(details.remaining / 100));
+  write("pdv-payment-error", details.error);
+  write("pdv-payment-confirm-label", pdvPaymentButtonLabel(details));
+  const error = document.getElementById("pdv-payment-error");
+  if (error) error.hidden = !details.error;
+  const confirm = document.getElementById("pdv-payment-confirm");
+  if (confirm) confirm.disabled = !details.canConfirm;
+}
+function pdvKeypadValue(value, manual, key, exactCents) {
+  let current = manual ? String(value || "") : "";
+  if (key === "exact") return pdvAmountText(exactCents);
+  if (key === "clear") return "";
+  if (key === "⌫") return current.slice(0, -1);
+  if (key === ",") return /[.,]/.test(current) ? current : (current || "0") + ",";
+  if (!/^\d+$/.test(key)) return current;
+  const next = current + key;
+  return pdvParsePaymentCents(next) === null ? current : next;
+}
+function openDraftPayment() {
+  if (!state.draftOrder?.items?.length) return notify("Adicione produtos ao pedido primeiro.", "error");
+  if (!state.cash.isOpen) return openModal("cash");
+  ui.paymentMethod = "Dinheiro";
+  ui.paymentAmount = "";
+  ui.paymentManual = false;
+  ui.paymentSplitCount = 1;
+  openModal("payment");
+  if (!compactNavigation.matches) {
+    const input = document.getElementById("payment-amount");
+    input?.focus(); input?.select();
+  }
+}
 function renderPaymentModal() {
   const order = ensureDraft();
-  const total = orderTotal(order);
-  const paid = (order.payments || []).reduce((sum, payment) => sum + num(payment.amount), 0);
-  const due = Math.max(0, total - paid);
+  const details = pdvPaymentDetails(order);
   const methods = [["Dinheiro", "money"], ["Pix", "tag"], ["Cartão de débito", "wallet"], ["Cartão de crédito", "wallet"], ["Vale-refeição", "cup"], ["Fiado", "users"]];
-  const body = `<div class="payment-layout"><div><div class="payment-amount"><small>${paid ? "Falta receber" : "Total do pedido"}</small><strong>${money(due)}</strong><div class="payment-prev-row" style="margin-top:7px"><span>Pedido ${safe(order.displayNumber || order.id)} · ${order.type}</span><strong>${money(total)}</strong></div>${order.type === "Delivery" ? `<div class="payment-prev-row delivery-fee-line"><span>Taxa do entregador · fora do pedido</span><strong>${money(order.deliveryFee ?? state.business.deliveryFee ?? 6)}</strong></div>` : ""}</div><div style="height:13px"></div><span class="field-label">Forma de pagamento</span><div class="payment-methods">${methods.map(([method, glyph]) => `<button class="payment-method ${ui.paymentMethod === method ? "active" : ""}" type="button" data-payment-method="${safe(method)}">${icon(glyph)}${safe(method)}</button>`).join("")}</div><div class="payment-prev">${(order.payments || []).length ? order.payments.map(payment => `<div class="payment-prev-row"><span>${safe(payment.method)}</span><strong>${money(payment.amount)}</strong></div>`).join("") : `<div class="payment-prev-row"><span>Nenhum pagamento adicionado</span><strong>—</strong></div>`}<div class="payment-due"><span>Saldo pendente</span><strong>${money(due)}</strong></div></div></div><div><label class="field-label" for="payment-amount">${ui.paymentMethod === "Fiado" ? "Valor lançado no fiado" : "Valor recebido"}</label><input id="payment-amount" class="calculator-display" inputmode="decimal" type="number" min="0.01" step="0.01" value="${safe(ui.paymentManual ? ui.paymentAmount : due.toFixed(2))}"><div class="keypad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "⌫"].map(key => `<button type="button" data-key="${key}">${key}</button>`).join("")}</div><div class="payment-prev-row" style="margin-top:8px"><span>Troco</span><strong>${money(ui.paymentMethod === "Dinheiro" ? Math.max(0, num(ui.paymentManual ? ui.paymentAmount : due) - due) : 0)}</strong></div></div></div>`;
-  return modalShell("Receber pagamento", body, `${btn("Voltar", "close-modal")}${btn(paid ? "Adicionar pagamento" : "Confirmar pagamento", "confirm-payment", "btn-success")}`, true);
+  const payments = order.payments || [];
+  const splitOptions = Array.from({ length: 19 }, (_, i) => i + 2).map(parts => `<option value="${parts}" ${details.parts === parts ? "selected" : ""} ${parts > details.due ? "disabled" : ""}>${parts} partes iguais</option>`).join("");
+  const history = payments.length ? payments.map((payment, index) => `<div class="pdv-payment-history-row"><div><strong>${safe(payment.method)}</strong>${payment.method === "Dinheiro" && pdvMoneyCents(payment.change) > 0 ? `<small>Recebido ${money(payment.received)} · Troco ${money(payment.change)}</small>` : ""}</div><strong>${money(payment.amount)}</strong><button type="button" class="pdv-payment-remove icon-button" data-action="remove-draft-payment" data-index="${index}" aria-label="Remover pagamento ${index + 1}" title="Remover lançamento antes de concluir">${icon("trash")}</button></div>`).join("") : '<p class="pdv-payment-empty">Nenhum pagamento lançado.</p>';
+  const body = `<div class="payment-layout pdv-payment"><div class="pdv-payment-summary"><div class="pdv-payment-balance"><small>Falta receber</small><strong>${money(details.due / 100)}</strong><span>Pedido ${safe(order.displayNumber || order.id)} · ${safe(order.type)}</span></div><div class="pdv-payment-totals"><div><span>Total do pedido</span><strong>${money(details.total / 100)}</strong></div><div><span>Já lançado</span><strong>${money(details.paid / 100)}</strong></div>${order.type === "Delivery" ? `<div class="delivery-fee-line"><span>Repasse ao entregador (separado)</span><strong>${money(order.deliveryFee ?? state.business.deliveryFee ?? 6)}</strong></div>` : ""}</div><span class="field-label">Forma de pagamento</span><div class="payment-methods">${methods.map(([method, glyph]) => `<button class="payment-method ${ui.paymentMethod === method ? "active" : ""}" type="button" aria-pressed="${ui.paymentMethod === method}" data-payment-method="${safe(method)}">${icon(glyph)}${safe(method)}</button>`).join("")}</div><label class="pdv-split-control"><span class="field-label">Dividir o pagamento</span><select class="field" data-change="payment-split-count" aria-label="Dividir pagamento">${`<option value="1" ${details.parts === 1 ? "selected" : ""}>Valor livre / pagamento único</option>`}${splitOptions}</select><small>${details.parts > 1 ? `Parte atual: ${money(details.target / 100)} · ${details.parts} partes restantes` : "Digite um valor parcial para combinar diferentes formas de pagamento."}</small></label><section class="pdv-payment-history"><strong>Pagamentos lançados</strong>${history}</section></div><div class="pdv-payment-entry"><label class="field-label" for="payment-amount">${ui.paymentMethod === "Dinheiro" ? "Valor recebido em dinheiro" : ui.paymentMethod === "Fiado" ? "Valor lançado no fiado" : "Valor desta forma de pagamento"}</label><input id="payment-amount" class="calculator-display" type="text" inputmode="decimal" autocomplete="off" value="${safe(ui.paymentManual ? ui.paymentAmount : pdvAmountText(details.target))}" aria-describedby="pdv-payment-error" ${details.settled ? "disabled" : ""}><div class="pdv-keypad-actions"><button type="button" class="btn btn-small" data-key="clear">Limpar</button><button type="button" class="btn btn-small" data-key="exact">Valor exato</button></div><div class="keypad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"].map(key => `<button type="button" data-key="${key}" aria-label="${key === "⌫" ? "Apagar último dígito" : key === "," ? "Vírgula decimal" : key}">${key}</button>`).join("")}</div><div class="pdv-payment-preview" aria-live="polite"><div><span>Valor aplicado ao pedido</span><strong id="pdv-payment-applied">${money(details.applied / 100)}</strong></div><div class="pdv-change-highlight"><span>Troco (dinheiro)</span><strong id="pdv-payment-change">${money(details.change / 100)}</strong></div><div><span>Saldo após este pagamento</span><strong id="pdv-payment-remaining">${money(details.remaining / 100)}</strong></div></div><p id="pdv-payment-error" class="pdv-payment-error" role="alert" ${details.error ? "" : "hidden"}>${safe(details.error)}</p></div></div>`;
+  return modalShell("Receber pagamento", body, `${btn("Voltar", "close-modal")}<button type="button" id="pdv-payment-confirm" class="btn btn-success" data-action="confirm-payment" ${details.canConfirm ? "" : "disabled"}>${icon("check")}<span id="pdv-payment-confirm-label">${pdvPaymentButtonLabel(details)}</span></button>`, true);
 }
 function customerForm(customer = null) {
   return modalShell(customer ? "Editar Cliente" : "Cadastrar Cliente", `<form class="modal-form" data-form="customer"><input type="hidden" name="id" value="${safe(customer?.id || "")}"><div class="form-group"><label class="field-label">Nome do cliente *</label><input class="field" name="name" required value="${safe(customer?.name || "")}" placeholder="Nome completo" autofocus></div><div class="form-row"><div class="form-group"><label class="field-label">Telefone (opcional)</label><input class="field" name="phone" type="tel" autocomplete="tel" value="${safe(customer?.phone || "")}" placeholder="(00) 00000-0000"></div><div class="form-group"><label class="field-label">Endereço</label><input class="field" name="address" value="${safe(customer?.address || "")}" placeholder="Rua, número, bairro"></div></div><div class="form-group"><label class="field-label">Observações</label><textarea class="textarea" name="notes" placeholder="Preferências ou informações úteis">${safe(customer?.notes || "")}</textarea></div></form>`, `${btn("Cancelar", "close-modal")}<span class="spacer"></span><button class="btn btn-primary" type="button" data-action="submit-modal-form">${icon("check")}Salvar cliente</button>`);
@@ -1353,7 +1524,7 @@ function countBurgerExtras(order) {
   }
   return { burgers, extras };
 }
-function addProduct(id) {
+function addProduct(id, quick = false) {
   const product = getProduct(id); if (!product) return;
   const order = ensureDraft();
   if (product.id === "mineiro-batatarefricomhamburguer") {
@@ -1363,7 +1534,9 @@ function addProduct(id) {
   const existing = order.items.find(item => item.productId === product.id);
   if (existing) existing.qty += 1;
   else order.items.push({ productId: product.id, name: product.name, price: num(product.price), qty: 1 });
+  if (quick) { ui.filters.catalog = ""; ui.catalogSelected = 0; }
   persist(); render(); notify(`${product.name} adicionado ao pedido.`);
+  if (quick) focusPdvCatalog();
 }
 function changeQuantity(index, delta) {
   const order = ensureDraft(); const item = order.items[Number(index)]; if (!item) return;
@@ -1421,7 +1594,7 @@ function finalizeOrder(change = 0) {
   if (!state.cash.isOpen) { ui.modal = null; openModal("cash"); return notify("Abra o caixa antes de concluir a venda.", "error"); }
   const saved = JSON.parse(JSON.stringify(order));
   saved.deliveryFee = saved.type === "Delivery" ? (saved.deliveryFee == null ? num(state.business.deliveryFee ?? 6) : num(saved.deliveryFee)) : 0;
-  saved.status = "Concluído"; saved.completedAt = nowIso(); saved.change = change; saved.operator = state.operator || "Operador não identificado";
+  saved.status = "Concluído"; saved.completedAt = nowIso(); saved.change = (saved.payments || []).reduce((sum, payment) => sum + (payment.method === "Dinheiro" ? pdvMoneyCents(payment.change) : 0), 0) / 100; saved.operator = state.operator || "Operador não identificado";
   for (const item of saved.items) { const product = getProduct(item.productId); if (product && product.stock != null) product.stock = Math.max(0, num(product.stock) - num(item.qty)); }
   if (state.editOrderId) {
     const index = state.orders.findIndex(item => item.id === state.editOrderId);
@@ -1454,24 +1627,25 @@ function addPayment() {
   if (extras > burgers) return notify("Ajuste o adicional de batata e refri. É preciso um hambúrguer por adicional.", "error");
   if (!order.items.length) return notify("O pedido está sem produtos.", "error");
   if (!state.cash.isOpen) { ui.modal = null; openModal("cash"); return notify("Abra o caixa antes de concluir a venda.", "error"); }
+  const details = pdvPaymentDetails(order);
+  if (details.error) return notify(details.error, "error");
+  if (details.settled) return finalizeOrder(0);
+  if (!details.canConfirm) return notify("Informe o valor do pagamento.", "error");
   if (ui.paymentMethod === "Fiado" && !order.customerId) {
     ui.modal = { type: "pickCustomer", data: { returnToPayment: true } };
     render();
     return notify("Vincule o cliente antes de lançar o fiado.", "error");
   }
-  const total = orderTotal(order), alreadyPaid = (order.payments || []).reduce((sum, item) => sum + num(item.amount), 0);
-  const due = Math.max(0, total - alreadyPaid);
-  const received = num(ui.paymentManual ? ui.paymentAmount : due);
-  if (received <= 0) return notify("Informe o valor recebido.", "error");
-  const applied = Math.min(received, due);
-  const change = ui.paymentMethod === "Dinheiro" ? Math.max(0, received - applied) : 0;
   order.payments ||= [];
-  order.payments.push({ method: ui.paymentMethod, amount: applied, received: ui.paymentMethod === "Fiado" ? 0 : received, change });
-  const remaining = Math.max(0, total - order.payments.reduce((sum, item) => sum + num(item.amount), 0));
-  if (remaining <= 0.001) return finalizeOrder(change);
-  ui.paymentAmount = remaining.toFixed(2); ui.paymentManual = false;
-  persist(); render(); notify(`Pagamento parcial registrado. Falta ${money(remaining)}.`);
+  order.payments.push({ method: ui.paymentMethod, amount: details.applied / 100, received: ui.paymentMethod === "Fiado" ? 0 : details.received / 100, change: details.change / 100 });
+  if (details.remaining === 0) return finalizeOrder(details.change / 100);
+  ui.paymentSplitCount = Math.max(1, details.parts - 1);
+  ui.paymentAmount = "";
+  ui.paymentManual = false;
+  persist(); render();
+  notify(`Pagamento parcial registrado. Falta ${money(details.remaining / 100)}${details.change ? " · Troco " + money(details.change / 100) : ""}.`);
 }
+
 function cashBalanceExpected() {
   const current = currentCashMovements();
   const cashSales = current.filter(move => move.type === "venda" && move.method === "Dinheiro").reduce((sum, move) => sum + num(move.amount), 0);
@@ -1522,14 +1696,16 @@ ROOT.addEventListener("click", event => {
   if (target.dataset.financeTab) { ui.financeTab = target.dataset.financeTab; render(); return; }
   if (target.dataset.financePeriod) { ui.financePeriod = target.dataset.financePeriod; render(); return; }
 
-  if (target.dataset.category) { ui.category = target.dataset.category; render(); return; }
-  if (target.dataset.paymentMethod) { ui.paymentMethod = target.dataset.paymentMethod; if (!ui.paymentAmount) ui.paymentAmount = orderTotal(ensureDraft()).toFixed(2); render(); return; }
-  if (target.dataset.key) {
-    let value = ui.paymentManual ? ui.paymentAmount : "";
-    if (target.dataset.key === "⌫") value = value.slice(0, -1);
-    else value += target.dataset.key;
-    ui.paymentAmount = value; ui.paymentManual = true; render();
-    const input = document.getElementById("payment-amount"); if (input) input.focus();
+  if (target.dataset.category) { ui.category = target.dataset.category; if (ui.view === "pdv") ui.catalogSelected = 0; render(); return; }
+  if (target.dataset.paymentMethod && ui.modal?.type === "payment") { ui.paymentMethod = target.dataset.paymentMethod; render(); return; }
+  if (target.dataset.key && ui.modal?.type === "payment") {
+    const details = pdvPaymentDetails(ensureDraft());
+    if (details.settled) return;
+    ui.paymentAmount = pdvKeypadValue(ui.paymentAmount, ui.paymentManual, target.dataset.key, details.target);
+    ui.paymentManual = true;
+    const input = document.getElementById("payment-amount");
+    if (input) input.value = ui.paymentAmount;
+    updatePdvPaymentLive();
     return;
   }
   const action = target.dataset.action;
@@ -1605,12 +1781,17 @@ ROOT.addEventListener("click", event => {
     state.cash.isOpen = false; state.cash.closedAt = nowIso(); persist(); ui.modal = null; render(); notify("Caixa fechado e resumo registrado."); return;
   }
   if (action === "cash-move") { openModal("movement", { kind: "Suprimento" }); return; }
-  if (action === "payment") {
-    if (!state.draftOrder?.items?.length) return notify("Adicione produtos ao pedido primeiro.", "error");
-    if (!state.cash.isOpen) return openModal("cash");
-    ui.paymentMethod = "Dinheiro"; ui.paymentAmount = Math.max(0, orderTotal(state.draftOrder) - (state.draftOrder.payments || []).reduce((sum, item) => sum + num(item.amount), 0)).toFixed(2); ui.paymentManual = false; openModal("payment"); return;
-  }
+  if (action === "payment") { openDraftPayment(); return; }
   if (action === "confirm-payment") { addPayment(); return; }
+  if (action === "remove-draft-payment" && ui.modal?.type === "payment") {
+    const payments = state.draftOrder?.payments;
+    const index = Number(target.dataset.index);
+    if (!payments || !Number.isInteger(index) || !payments[index]) return;
+    if (!window.confirm("Remover este lançamento do pedido ainda não concluído?")) return;
+    payments.splice(index, 1);
+    ui.paymentAmount = ""; ui.paymentManual = false; ui.paymentSplitCount = 1;
+    persist(); render(); notify("Lançamento removido do pedido."); return;
+  }
   if (action === "new-customer") {
     const returnToPick = ui.modal?.type === "pickCustomer";
     openModal("customer", { returnToPick, returnToPayment: Boolean(ui.modal?.data?.returnToPayment) }); return;
@@ -1640,6 +1821,7 @@ ROOT.addEventListener("click", event => {
   if (action === "toggle-product") { const product = getProduct(target.dataset.productId); if (product) product.active = !product.active; persist(); render(); return; }
   if (action === "stock-entry") { openModal("stock"); return; }
   if (action === "stock-move") { openModal("stock", { product: getProduct(target.dataset.productId) }); return; }
+  if (action === "pdv-quick-add") { addProduct(target.dataset.productId, true); return; }
   if (action === "add-product") { addProduct(target.dataset.productId); return; }
   if (action === "edit-order-item") { openModal("orderItem", { index: target.dataset.index }); return; }
   if (action === "save-local-note") { saveDraftLocalNote(); return; }
@@ -1818,6 +2000,11 @@ ROOT.addEventListener("input", event => {
   }
   const filter = event.target.dataset.filter;
   if (filter) {
+    if (filter === "catalog" && ui.view === "pdv") {
+      if (!String(ui.filters.catalog || "").trim() && event.target.value.trim()) ui.category = "Todas";
+      ui.filters.catalog = event.target.value; ui.catalogSelected = 0;
+      updatePdvCatalog(); return;
+    }
     ui.filters[filter] = event.target.value;
     const position = event.target.selectionStart;
     render();
@@ -1825,14 +2012,20 @@ ROOT.addEventListener("input", event => {
     if (next) { next.focus(); try { next.setSelectionRange(position, position); } catch (_) {} }
     return;
   }
-  if (event.target.id === "payment-amount") {
+  if (event.target.id === "payment-amount" && ui.modal?.type === "payment") {
     ui.paymentAmount = event.target.value; ui.paymentManual = true;
-    const dueLine = document.querySelector(".payment-prev-row strong:last-child");
-    if (dueLine) dueLine.textContent = money(Math.max(0, num(ui.paymentAmount) - Math.max(0, orderTotal(state.draftOrder) - (state.draftOrder?.payments || []).reduce((sum, item) => sum + num(item.amount), 0))));
+    updatePdvPaymentLive();
   }
 });
 ROOT.addEventListener("change", async event => {
   const change = event.target.dataset.change;
+  if (change === "payment-split-count" && ui.modal?.type === "payment") {
+    const count = Number(event.target.value);
+    const details = pdvPaymentDetails(ensureDraft());
+    if (!Number.isInteger(count) || count < 1 || count > 20 || count > Math.max(1, details.due)) return;
+    ui.paymentSplitCount = count; ui.paymentManual = false; ui.paymentAmount = "";
+    render(); return;
+  }
   if (change === "mineiro-brand-logo" || change === "mineiro-brand-attendant") {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1909,6 +2102,10 @@ ROOT.addEventListener("change", async event => {
 });
 
 document.addEventListener("keydown", event => {
+  if (handlePdvSearchKey(event)) return;
+  if (ui.modal?.type === "payment" && event.target?.id === "payment-amount" && event.key === "Enter" && !event.isComposing) {
+    event.preventDefault(); addPayment(); return;
+  }
   if (event.key === "Escape" && ui.mobileNavOpen) { closeMobileNavigation(); return; }
   if (event.key === "Escape" && ui.modal) { ui.modal = null; render(); return; }
   if (ui.modal) return;
@@ -1919,7 +2116,7 @@ document.addEventListener("keydown", event => {
     else { ui.view = "tables"; render(); }
   }
   if (event.key === "F4" && ui.view !== "pdv") { event.preventDefault(); ui.view = "delivery"; render(); }
-  if (event.key === "F5") { event.preventDefault(); if (ui.view !== "pdv") startOrder("Balcão"); else if (state.draftOrder?.items.length) openModal("payment"); }
+  if (event.key === "F5") { event.preventDefault(); if (ui.view !== "pdv") startOrder("Balcão"); else openDraftPayment(); }
   if (event.key === "F11") { event.preventDefault(); ui.view = "customers"; render(); }
 });
 
