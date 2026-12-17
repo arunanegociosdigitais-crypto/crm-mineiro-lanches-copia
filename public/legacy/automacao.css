@@ -375,7 +375,9 @@ html[data-theme="dark"] {--yellow:#ffca0b;--crm-yellow:#ffca0b;--accent:#ffca0b;
 .app-shell .sidebar .side-nav.active .crm-icon {color:#bd9000;}
 html[data-theme="dark"] .app-shell .sidebar .side-nav.active .crm-icon {color:#ffca0b;}
 .app-shell .sidebar .restaurant-logo {display:block;width:100%;max-width:210px;height:auto;max-height:48px;filter:none;}
-.app-shell .dashboard-profile-heading img,.app-shell .menu-preview-aside .restaurant-logo,.app-shell .topbar-brand-logo,.app-shell .mineiro-brand-grid>div:first-child>img {filter:brightness(0) saturate(100%);background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain;}
+.app-shell .dashboard-profile-heading img,.app-shell .menu-preview-aside .restaurant-logo,.app-shell .topbar-brand-logo,.app-shell .mineiro-brand-grid>div:first-child>img {filter:none;background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain;}
+/* Retain the transparent artwork and its details on light CRM surfaces. */
+.app-shell :is(.dashboard-profile-heading img,.menu-preview-aside .restaurant-logo,.topbar-brand-logo,.mineiro-brand-grid>div:first-child>img)[src^="/assets/mineiro-logo.png"] {filter:invert(1) grayscale(1);}
 html[data-theme="dark"] .app-shell :is(.dashboard-profile-heading img,.menu-preview-aside .restaurant-logo,.topbar-brand-logo,.mineiro-brand-grid>div:first-child>img) {filter:none;}
 .app-shell .topbar-brand-logo {width:clamp(90px,11vw,145px);height:auto;max-height:30px;}
 @media(max-width:760px) {.app-shell .topbar-heading small {display:block;}.app-shell .topbar-brand-logo {display:block;width:90px;max-height:19px;}.app-shell .topbar-heading {min-width:0;}}

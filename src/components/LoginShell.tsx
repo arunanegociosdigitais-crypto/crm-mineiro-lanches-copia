@@ -13,7 +13,8 @@ export function LoginShell({ title, children }: { title: string; children: React
   useEffect(() => {
     try {
       const value = localStorage.getItem("mineiro-brand-logo-v1");
-      if (value && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value)) setBrand(value);
+      // Ignore only the previously cached opaque Mineiro logo; the bundled PNG has real transparency.
+      if (value && !(value.length === 126222 && value.startsWith("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACqCAYAAAA9Zf5aAAAQAElEQVR4Aey9B4BlWVUu/K0dzo1V") && value.endsWith("4Arphd4QfiEfAIeAQ8AnMi4At4BDwCi4LAvwIAAP//UCd+KQAAAAZJREFUAwCIPUEj+TmMTwAAAABJRU5ErkJggg==")) && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value)) setBrand(value);
     } catch { /* Keep the default brand when storage is unavailable. */ }
   }, []);
   return (

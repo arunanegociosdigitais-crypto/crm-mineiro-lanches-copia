@@ -767,6 +767,8 @@ function renderBusinessDashboard() {
 }
 function businessBrandImage(key) {
   const value = state.business?.[key];
+  // The legacy uploaded Mineiro logo has an opaque black background. Keep other uploads intact.
+  if (key === "logoPng" && typeof value === "string" && value.length === 126222 && value.startsWith("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACqCAYAAAA9Zf5aAAAQAElEQVR4Aey9B4BlWVUu/K0dzo1V") && value.endsWith("4Arphd4QfiEfAIeAQ8AnMi4At4BDwCi4LAvwIAAP//UCd+KQAAAAZJREFUAwCIPUEj+TmMTwAAAABJRU5ErkJggg==")) return "/assets/mineiro-logo.png?v=original-hd-20261202";
   return typeof value === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value) ? value : (key === "attendantPng" ? "/assets/mineiro-atendente-original.png" : "/assets/mineiro-logo.png?v=original-hd-20261202");
 }
 function renderHome() {
