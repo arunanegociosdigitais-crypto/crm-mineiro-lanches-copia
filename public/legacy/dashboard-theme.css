@@ -1,0 +1,305 @@
+/* Dashboard inicial: palette, contrast and visual hierarchy only.
+   All rules are scoped to home; other CRM modules keep their existing styles. */
+.app-shell[data-current-view="home"] {
+  --dash-canvas: #f4f1ea;
+  --dash-panel: #fffefa;
+  --dash-inset: #f8f5ee;
+  --dash-line: #e4ddce;
+  --dash-ink: #27231c;
+  --dash-muted: #696256;
+  --dash-shadow: 0 8px 24px rgb(51 40 18 / 7%), 0 1px 3px rgb(51 40 18 / 4%);
+  --dash-gold: #ffca0b;
+  --dash-hero: linear-gradient(135deg, #ffe16a 0%, #ffca0b 100%);
+  --dash-hero-line: #e1b500;
+  --dash-hero-ink: #211a08;
+  --dash-hero-muted: #594411;
+  --dash-gold-bg: #fff0bb;
+  --dash-gold-ink: #684c00;
+  --dash-order-bg: #eee8dc;
+  --dash-order-ink: #554a37;
+  --dash-delivery-bg: #e2f0e7;
+  --dash-delivery-ink: #245e49;
+  --dash-progress-bg: #f8e6d8;
+  --dash-progress-ink: #864528;
+  --dash-delivery-series: #544536;
+  --dash-counter-series: #ad7103;
+  --dash-tables-series: #27745c;
+  --dash-hover: #fff9e6;
+}
+html[data-theme="dark"] .app-shell[data-current-view="home"] {
+  --dash-canvas: #1b1b18;
+  --dash-panel: #282722;
+  --dash-inset: #302f29;
+  --dash-line: #454137;
+  --dash-ink: #f6f3e9;
+  --dash-muted: #c0b9a8;
+  --dash-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+  --dash-hero: linear-gradient(135deg, #44391c 0%, #332c1b 100%);
+  --dash-hero-line: #8b6b20;
+  --dash-hero-ink: #ffe17a;
+  --dash-hero-muted: #e0d1a4;
+  --dash-gold-bg: #493c1d;
+  --dash-gold-ink: #ffda66;
+  --dash-order-bg: #3c382e;
+  --dash-order-ink: #e7d8b9;
+  --dash-delivery-bg: #253e34;
+  --dash-delivery-ink: #a1e0bc;
+  --dash-progress-bg: #493429;
+  --dash-progress-ink: #f6c3a5;
+  --dash-delivery-series: #f5e8cf;
+  --dash-counter-series: #f1bf46;
+  --dash-tables-series: #78caaa;
+  --dash-hover: #393322;
+}
+html .app-shell[data-current-view="home"] .workspace-column,
+html .app-shell[data-current-view="home"] .main-area {
+  background: var(--dash-canvas);
+}
+html .app-shell[data-current-view="home"] .main-area {
+  --ink: var(--dash-ink);
+  --muted: var(--dash-muted);
+  --line: var(--dash-line);
+  --panel: var(--dash-panel);
+  --canvas: var(--dash-canvas);
+  color: var(--dash-ink);
+}
+
+/* KPI cards: one strong revenue card, calm supporting cards and clear icons. */
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 148px;
+  padding: clamp(14px, 1.5vw, 21px);
+  text-align: left;
+  background: var(--dash-panel);
+  color: var(--dash-ink);
+  border: 1px solid var(--dash-line);
+  border-radius: 18px;
+  box-shadow: var(--dash-shadow);
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(1) {
+  background: var(--dash-hero);
+  border-color: var(--dash-hero-line);
+  color: var(--dash-hero-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card .stat-info {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-symbol {
+  position: static;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 0;
+  border-radius: 12px;
+  background: var(--dash-gold-bg);
+  color: var(--dash-gold-ink);
+  box-shadow: none;
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(2) .stat-symbol {
+  background: var(--dash-order-bg);
+  color: var(--dash-order-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(3) .stat-symbol {
+  background: var(--dash-delivery-bg);
+  color: var(--dash-delivery-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(4) .stat-symbol {
+  background: var(--dash-progress-bg);
+  color: var(--dash-progress-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-symbol .crm-icon {
+  width: 22px;
+  height: 22px;
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-label {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--dash-muted);
+  overflow-wrap: anywhere;
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-value {
+  font-size: clamp(20px, 2.1vw, 31px);
+  line-height: 1.12;
+  color: var(--dash-ink);
+  letter-spacing: -.035em;
+  font-weight: 770;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-foot {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--dash-muted);
+  opacity: 1;
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(1) :is(.stat-value, .stat-label) {
+  color: var(--dash-hero-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(1) .stat-foot {
+  color: var(--dash-hero-muted);
+}
+
+/* Existing dashboard sections retain their layout and contents. */
+html .app-shell[data-current-view="home"] :is(.dashboard-profile-card, .dashboard-activity-card, .dashboard-orders-card, .dashboard-tables-card, .dashboard-orders-period) {
+  background: var(--dash-panel);
+  color: var(--dash-ink);
+  border: 1px solid var(--dash-line);
+  border-radius: 18px;
+  box-shadow: var(--dash-shadow);
+}
+html .app-shell[data-current-view="home"] .card-head {
+  border-color: var(--dash-line);
+}
+html .app-shell[data-current-view="home"] :is(.card-head h2, .dashboard-recent-heading h2, .dashboard-profile-heading strong, .dashboard-delivery-heading strong) {
+  color: var(--dash-ink);
+  font-weight: 730;
+  letter-spacing: -.025em;
+}
+html .app-shell[data-current-view="home"] :is(.card-meta, .dashboard-profile-heading small, .dashboard-recent-heading span, .dashboard-profile-card .delivery-fee-note, .dashboard-delivery-heading span) {
+  color: var(--dash-muted);
+}
+html .app-shell[data-current-view="home"] .dashboard-profile-heading > div > span {
+  color: var(--dash-gold-ink);
+}
+html .app-shell[data-current-view="home"] :is(.dashboard-mini-stat, .activity-insights > div) {
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
+  box-shadow: none;
+  border-radius: 12px;
+  color: var(--dash-ink);
+  min-width: 0;
+}
+html .app-shell[data-current-view="home"] :is(.dashboard-mini-stat strong, .activity-insights strong, .dashboard-recent-copy strong, .dashboard-recent-meta strong) {
+  color: var(--dash-ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+html .app-shell[data-current-view="home"] :is(.dashboard-mini-stat small, .activity-insights span, .activity-insights small, .dashboard-recent-copy small, .dashboard-recent-empty) {
+  color: var(--dash-muted);
+}
+html .app-shell[data-current-view="home"] :is(.dashboard-mini-ring, .dashboard-recent-icon) {
+  background: var(--dash-gold-bg);
+  border: 0;
+  color: var(--dash-gold-ink);
+  border-radius: 11px;
+}
+html .app-shell[data-current-view="home"] .dashboard-recent-row {
+  border-bottom-color: var(--dash-line);
+}
+
+/* Distinct, consistent chart and legend colours, including dark mode. */
+html .app-shell[data-current-view="home"] .dashboard-chart-gridline {
+  stroke: var(--dash-line);
+  stroke-dasharray: 3 5;
+}
+html .app-shell[data-current-view="home"] :is(.dashboard-chart-y-label, .dashboard-chart-x-label) {
+  fill: var(--dash-muted);
+}
+html .app-shell[data-current-view="home"] .dashboard-chart-legend {
+  color: var(--dash-muted);
+}
+html .app-shell[data-current-view="home"] .dashboard-chart-series.delivery { --dash-series: var(--dash-delivery-series); }
+html .app-shell[data-current-view="home"] .dashboard-chart-series.counter { --dash-series: var(--dash-counter-series); }
+html .app-shell[data-current-view="home"] .dashboard-chart-series.tables { --dash-series: var(--dash-tables-series); }
+html .app-shell[data-current-view="home"] .dashboard-line-chart .dashboard-chart-series path {
+  stroke: var(--dash-series);
+  stroke-width: 2.8;
+  fill: none;
+}
+html .app-shell[data-current-view="home"] .dashboard-line-chart .dashboard-chart-series circle {
+  fill: var(--dash-panel);
+  stroke: var(--dash-series);
+  stroke-width: 2;
+}
+html .app-shell[data-current-view="home"] .dashboard-chart-legend i.delivery { background: var(--dash-delivery-series); }
+html .app-shell[data-current-view="home"] .dashboard-chart-legend i.counter { background: var(--dash-counter-series); }
+html .app-shell[data-current-view="home"] .dashboard-chart-legend i.tables { background: var(--dash-tables-series); }
+
+/* Order rows and tables: keep state colours and actions intact. */
+html .app-shell[data-current-view="home"] .dashboard-orders-card .active-order {
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
+  box-shadow: none;
+}
+html .app-shell[data-current-view="home"] .dashboard-orders-card .active-order:hover {
+  border-color: var(--dash-hero-line);
+  background: var(--dash-hover);
+}
+html .app-shell[data-current-view="home"] .dashboard-orders-card .order-type-icon {
+  background: var(--dash-gold-bg);
+  color: var(--dash-gold-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-orders-card .order-type-icon.delivery {
+  background: var(--dash-delivery-bg);
+  color: var(--dash-delivery-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-tables-card .table-tile:not(.busy):not(.ready) {
+  background: var(--dash-inset);
+  border-color: var(--dash-line);
+  color: var(--dash-ink);
+}
+html .app-shell[data-current-view="home"] .dashboard-orders-period .data-table th {
+  background: var(--dash-inset);
+  border-color: var(--dash-line);
+  color: var(--dash-muted);
+}
+html .app-shell[data-current-view="home"] .dashboard-orders-period .data-table tbody tr:hover td {
+  background: var(--dash-hover);
+}
+
+/* Compact widths keep the existing order and navigation; avoid narrow KPI text. */
+@media (max-width: 1180px) {
+  html .app-shell[data-current-view="home"] .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html .app-shell[data-current-view="home"] .activity-insights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) {
+    padding: 12px;
+    gap: 8px;
+    min-height: 142px;
+    border-radius: 15px;
+  }
+  html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-symbol {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  html .app-shell[data-current-view="home"] .dashboard-stats .stat-symbol .crm-icon {
+    width: 18px;
+    height: 18px;
+  }
+  html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-value {
+    font-size: clamp(19px, 5vw, 25px);
+  }
+  html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-label {
+    font-size: 12px;
+  }
+  html .app-shell[data-current-view="home"] .dashboard-stats .stat-card:nth-child(n) .stat-foot {
+    font-size: 11px;
+  }
+  html .app-shell[data-current-view="home"] .dashboard-activity-card .dashboard-line-chart svg {
+    min-width: 0;
+    width: 100%;
+    height: auto;
+  }
+}
+@media (max-width: 360px) {
+  html .app-shell[data-current-view="home"] .activity-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
